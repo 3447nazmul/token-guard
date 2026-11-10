@@ -1,55 +1,63 @@
 # Token & Context Cost-Guard (`token-guard`)
 
-**Estimate token cost before you send it. Trim the filler. Stop runaway spend before it starts.**
+**Estimate token cost before you send it. Trim the filler. Price it from real rates. Stop runaway spend before it starts.**
 
-`token-guard` is a small, free, local-first skill for AI agent sessions: it counts the tokens in the exact text you are about to send, trims lines that carry no information, enforces a token budget with a circuit-breaker, and prints a cost receipt at the end of the session. No API key, nothing sent anywhere, nothing billed by the tool itself.
+`token-guard` is a small, free, local-first skill for AI agent sessions: it counts the tokens in the exact text you are about to send, trims filler and repeats, enforces a token budget with a circuit-breaker, prices a request from real per-model rates, trims tool catalogs to the tools a task needs, stops looping subagents, resumes sessions cheaply, and logs every session's spend. No API key, nothing sent anywhere, nothing billed by the tool itself.
 
 - **Estimate** — token count, characters, and words for any file, before it is sent.
-- **Trim** — drop filler-only lines, collapse repeated blank lines, drop exact duplicate consecutive lines, strip trailing whitespace.
+- **Trim** — five rules: filler lines, filler phrases inside long lines, repeated blocks, duplicate lines anywhere, and restated sentences.
 - **Budget (circuit-breaker)** — set a token cap; over budget the run stops with exit code 2 and a STOP message.
-- **Receipt** — tokens in, tokens after trim, tokens saved, budget status, and estimated cost — with the rate labelled as assumed.
+- **Price** — cost from real provider rates in `config/pricing.yaml` (14 models, verified 2026-11-10), with prompt-length tiers, batch discount, and cache-read rates.
+- **Tools** — keep only the tools a task needs from an MCP/tool catalog, with a measured before/after count.
+- **Guard** — depth and token caps plus a runaway-loop detector for subagent session logs.
+- **Resume & receipts** — cache-aware session resume plan, and a per-session receipt log.
 
-> **Sample, version 0.1.0.** The estimator and the circuit-breaker work and are measured below. The trim rule is one rule only, and the pieces still missing are listed at the end. This is not a finished skill — it is a working sample with honest numbers.
+> **Version 1.0.0.** All seven pieces from the sample's missing list are built and measured below. The numbers are real runs, not estimates of the estimates.
 
 ## Measured results (real runs, 2026-11-10)
 
 Tokenizer: **tiktoken `cl100k_base`** (OpenAI GPT-4 family BPE), version 0.14.0. Counts are **estimates, not provider-exact billing** — Claude and other providers use different tokenizers. Never read these numbers as a bill.
 
-| Sample | Before | After trim | Saved | Saved % | Rules fired |
-|---|---:|---:|---:|---:|---|
-| bloated-brief.md | 618 | 584 | 34 | 5.5% | 2 filler lines |
-| dev-prompt.md | 554 | 554 | 0 | 0.0% | none |
-| chat-transcript.md | 300 | 270 | 30 | 10.0% | 5 filler lines |
-| **Total** | **1,472** | **1,408** | **64** | **4.3%** | 7 filler lines |
+### Trim — all five rules
 
-The one sample trim rule saves 5.5–10.0% on filler-heavy text. On `dev-prompt.md` it saved **0%** — the repeated tool descriptions there are not consecutive lines, so the consecutive-duplicate rule misses them, and the long closing line starts with filler but exceeds the 140-character guard. Both gaps are real and are listed under “What the sample does not cover.” A zero is a measurement, not a failure.
+| Sample | Before | After trim | Saved | Saved % |
+|---|---:|---:|---:|---:|
+| bloated-brief.md | 618 | 518 | 100 | 16.2% |
+| dev-prompt.md | 554 | 457 | 97 | 17.5% |
+| chat-transcript.md | 300 | 270 | 30 | 10.0% |
+| repeat-blocks.md | 480 | 335 | 145 | 30.2% |
+| restatement-heavy.md | 264 | 237 | 27 | 10.2% |
+| **Total** | **2,216** | **1,817** | **399** | **18.0%** |
 
-### Circuit-breaker check (verified)
+The v0.1.0 sample's 0% case (`dev-prompt.md`) now saves **17.5%** — repeated tool lines, the filler opener on the closing line, and a restated sentence are all caught. Each rule is also measured alone in `MEASUREMENTS.md` (`--rules <name>`).
+
+### Circuit-breaker, pricing, tools, guard, resume
 
 ```text
 budget --file samples/bloated-brief.md --max 500
 → STOP_OVER_BUDGET, exit code 2, STOP message printed
 
-budget --file samples/chat-transcript.md --max 500
-→ OK_WITHIN_BUDGET, exit code 0
+price --model claude-haiku-5-5 --input 100000 --output 20000
+→ $0.02 (base tier); 150,000 input tokens → $0.125 (tier re-prices the whole request)
+
+tools trim --catalog samples/tool-catalog.json --needed read_file,run_tests
+→ 830 → 167 tokens, saved 663 (79.9%)
+
+guard check --log samples/agent-log-loop.jsonl --max-depth 3 --max-tokens 100000 --max-repeat 3
+→ STOP_LOOP at turn 5, exit code 2
+
+resume plan --state samples/session-state.json --new-turns samples/new-turns.json --model claude-haiku-5-5
+→ 221 → 137 tokens (38.0% saved); $0.000022 → $0.000010
 ```
 
-### Cost receipt check (verified)
-
-```text
-receipt --file samples/bloated-brief.md --max 1000 --price-per-m 5.00
-→ input 618, after trim 584, saved 34 (5.5%), status OK_WITHIN_BUDGET
-→ estimated cost $0.0029 after trim vs $0.0031 without trim
-```
-
-The `$5.00 per 1M tokens` rate is an **assumption supplied on the command line for demo math, not a real price**. Never hard-code a model price — prices change per provider and per model.
+Rates are a **snapshot verified 2026-11-10** against each provider's official pricing page (see `config/pricing.yaml`). Re-check the official page before any money decision. An unknown model is an error, never a guessed price.
 
 ## Quick start
 
-Requires Python 3 with `tiktoken` installed (a venv is enough):
+Requires Python 3 with `tiktoken` and `PyYAML` installed (a venv is enough):
 
 ```bash
-pip install tiktoken
+pip install tiktoken pyyaml
 ```
 
 ```text
@@ -62,35 +70,46 @@ python scripts/estimate.py trim --file samples/bloated-brief.md
 # Set a budget gate — over budget, the run stops
 python scripts/estimate.py budget --file samples/bloated-brief.md --max 500
 
-# End-of-session receipt (rate is your assumption, not a real price)
-python scripts/estimate.py receipt --file samples/bloated-brief.md --max 1000 --price-per-m 5.00
+# End-of-session receipt, priced from the sourced config
+python scripts/estimate.py receipt --file samples/bloated-brief.md --max 1000 --model claude-haiku-5-5
+
+# Price a request from real rates
+python scripts/estimate.py price --model gpt-6-luna --input 100000 --output 5000 --cached-input 50000
+
+# Keep only the tools a task needs
+python scripts/estimate.py tools trim --catalog samples/tool-catalog.json --needed read_file,run_tests
+
+# Guard a subagent session log
+python scripts/estimate.py guard check --log samples/agent-log-loop.jsonl --max-depth 3 --max-tokens 50000 --max-repeat 3
+
+# Plan a cheap resume and log the session's spend
+python scripts/estimate.py resume plan --state samples/session-state.json --new-turns samples/new-turns.json
+python scripts/estimate.py session add --log receipts.jsonl --session sess-001 --input 100000 --output 20000 --model claude-haiku-5-5
+python scripts/estimate.py session report --log receipts.jsonl
 ```
 
 Rules for honest use:
 
 - State the tokenizer in every answer, and say the numbers are estimates.
 - Never present an estimate as a bill — say “about 618 tokens by estimate” and name the tokenizer in the same sentence.
+- Say whether a cost is sourced (from the pricing config) or assumed (a rate you supplied). Without a rate, there is no cost.
 - Do not trim code, data, quoted text, or anything the task needs to run. When a line is borderline, keep it and say you kept it.
-- Supply `--price-per-m` only when the user gives a rate, and label it as assumed in every receipt.
 
 ## What's in this repo
 
-- `SKILL.md` — the skill rules (v0.1.0, MIT): estimate, trim, circuit-breaker, receipt, and the honesty rules.
-- `skill.yaml` — skill identity (name, title, description, category).
-- `scripts/estimate.py` — the working estimator: `count`, `trim`, `budget`, `receipt`.
-- `samples/` — the three sample prompts the numbers above were measured on (`bloated-brief.md`, `dev-prompt.md`, `chat-transcript.md`).
-- `MEASUREMENTS.md` — the full measured record: method, exact commands run, and the results table.
+- `SKILL.md` — the skill rules (v1.0.0, MIT): estimate, trim, circuit-breaker, receipt, pricing, tool trimming, loop guard, resume, session receipts, and the honesty rules.
+- `skill.yaml` — skill identity (name, title, description, category, version 1.0.0).
+- `config/pricing.yaml` — provider rates, sourced and dated 2026-11-10 (14 models).
+- `scripts/estimate.py` — the working tool: `count`, `trim`, `budget`, `receipt`, `price`, `tools trim`, `guard check`, `resume plan`, `session add/report`.
+- `samples/` — the files the numbers above were measured on: `bloated-brief.md`, `dev-prompt.md`, `chat-transcript.md`, `repeat-blocks.md`, `restatement-heavy.md`, `tool-catalog.json`, `agent-log-loop.jsonl`, `agent-log-clean.jsonl`, `session-state.json`, `new-turns.json`, `receipts-demo.jsonl`.
+- `MEASUREMENTS.md` — the full measured record: method, per-rule counts, and every command's verified result.
 
-## What the sample does not cover
+## What v1.0.0 still does not cover
 
-The full skill still needs, each built one at a time with its own measured before/after counts:
-
-1. Block-level dedup — repeated paragraphs and tool lists anywhere in the text, not only consecutive lines.
-2. Filler inside long lines — filler phrases that open a longer line.
-3. Restatement detection — the same instruction said three ways.
-4. Provider-aware pricing — real per-model rates in a config file, never hard-coded as fact.
-5. MCP and tool trimming, depth and token caps for subagent loops, a runaway-loop detector.
-6. Cache-aware session resume and a per-session cost receipt log.
+- Synonym paraphrases defeat the restatement rule; a semantic check would need embeddings — deliberately out of scope for a local, free, no-API-key tool.
+- Restatements split across hard-wrapped lines are not caught.
+- Cache write costs are not charged (steady-state totals only).
+- Rates are a 2026-11-10 snapshot. If a rate cannot be re-verified, drop it from `config/pricing.yaml` instead of guessing.
 
 ## License
 
