@@ -1,5 +1,6 @@
 name: "token-guard"
 title: "Token & Context Cost-Guard"
-description: "Estimate token cost before sending, trim filler from context, and stop runaway spend with a circuit-breaker."
+description: "Estimate token cost before sending, trim filler from context, price a request from real provider rates, trim tool catalogs, stop runaway subagent loops, and resume sessions cheaply with a per-session cost receipt log."
 category: "Work and knowledge"
 include_in_prompt: true
+version: "1.0.0"
