@@ -1,0 +1,155 @@
+# Provider pricing snapshot — Token & Context Cost-Guard.
+#
+# Rates are USD per 1,000,000 tokens. Verified: 2026-11-10.
+# Sources: each provider's official pricing page, cross-checked against
+# 2-3 independent summaries per provider (see `source:` below).
+#
+# THIS IS A SNAPSHOT, NOT A PRICE GUARANTEE. Providers change rates.
+# Re-check the official pricing page before any money decision. If a
+# rate here cannot be re-verified, drop it from this file instead of
+# guessing.
+#
+# Tokenizer warning: counts from this skill are tiktoken cl100k_base
+# estimates. Claude models from 4.7 onward count about 30% MORE tokens
+# for the same text (newer tokenizer, per Anthropic's pricing docs),
+# so a Claude migration can raise the token count before any rate
+# changes. A cost built on cl100k_base counts is an estimate,
+# never a bill.
+
+verified: "2026-11-10"
+
+source:
+  anthropic: >-
+    Anthropic pricing documentation
+    (platform.claude.com/docs/en/about-claude/pricing), cross-checked
+    via maximem.ai (27 Oct 2026), licenseware.io (3 Nov 2026) and
+    infro.io (9 Nov 2026). Tier rule: above 200,000 prompt tokens
+    (Haiku: 100,000) the whole request re-prices at the higher rate.
+  openai: >-
+    OpenAI API pricing page (openai.com/api/pricing), cross-checked via
+    llm-track.com (20 Oct 2026), uniroute.app (27 Oct 2026) and
+    requesty.ai (3 Nov 2026). Note: GPT-4o, GPT-4o mini, GPT-4.1 and
+    GPT-4.1 mini leave the OpenAI API on 14 January 2027 (notice
+    14 October 2026); GPT-6 Luna is the recommended replacement.
+  google: >-
+    Google Gemini API pricing (ai.google.dev/gemini-api/docs/pricing),
+    cross-checked via morphllm.com (25 Oct 2026) and llmwaves.com
+    (11 Sep 2026). Gemini 3.8 Flash promotional rates run through
+    31 Dec 2026, then double on 1 Jan 2027.
+
+# Batch API costs 50% of the on-demand input/output rate on all three
+# providers. Cache reads cost about 10% of the input rate (10x cheaper).
+batch_multiplier: 0.5
+cache_write_5m_multiplier: 1.25
+cache_write_1h_multiplier: 2.0
+
+models:
+  claude-haiku-5-5:
+    provider: anthropic
+    input_per_m: 0.10
+    output_per_m: 0.50
+    cache_read_per_m: 0.01
+    note: "Cheapest Claude. Cache write 5-min 1.25x, 1-hour 2x."
+    tier:
+      threshold_tokens: 100000
+      note: "Prompts above 100,000 tokens re-price: $0.50 in / $2.50 out."
+      input_per_m: 0.50
+      output_per_m: 2.50
+      cache_read_per_m: 0.05
+  claude-sonnet-5-5:
+    provider: anthropic
+    input_per_m: 2.00
+    output_per_m: 10.00
+    cache_read_per_m: 0.10
+    tier:
+      threshold_tokens: 200000
+      note: "Prompts above 200,000 tokens re-price: $4.00 in / $20.00 out."
+      input_per_m: 4.00
+      output_per_m: 20.00
+      cache_read_per_m: 0.20
+  claude-opus-5-5:
+    provider: anthropic
+    input_per_m: 4.00
+    output_per_m: 20.00
+    cache_read_per_m: 0.20
+    tier:
+      threshold_tokens: 200000
+      note: "Prompts above 200,000 tokens re-price: $8.00 in / $40.00 out."
+      input_per_m: 8.00
+      output_per_m: 40.00
+      cache_read_per_m: 0.40
+  claude-fable-5-1:
+    provider: anthropic
+    input_per_m: 10.00
+    output_per_m: 50.00
+    cache_read_per_m: 0.25
+    note: "Highest-tier Anthropic model in this snapshot."
+  gpt-4o:
+    provider: openai
+    input_per_m: 2.50
+    output_per_m: 10.00
+    cached_input_per_m: 1.25
+    note: "Leaves the OpenAI API 14 Jan 2027. Successor: GPT-6 Luna."
+  gpt-4o-mini:
+    provider: openai
+    input_per_m: 0.15
+    output_per_m: 0.60
+    cached_input_per_m: 0.075
+    note: "Leaves the OpenAI API 14 Jan 2027. Successor: GPT-6 Luna."
+  gpt-4.1:
+    provider: openai
+    input_per_m: 2.00
+    output_per_m: 8.00
+    cached_input_per_m: 0.50
+    note: "Leaves the OpenAI API 14 Jan 2027."
+  gpt-4.1-mini:
+    provider: openai
+    input_per_m: 0.40
+    output_per_m: 1.60
+    cached_input_per_m: 0.10
+    note: "Leaves the OpenAI API 14 Jan 2027."
+  gpt-6-luna:
+    provider: openai
+    input_per_m: 0.10
+    output_per_m: 0.50
+    cached_input_per_m: 0.01
+    note: "Replacement for the GPT-4o family."
+  gemini-2.5-flash:
+    provider: google
+    input_per_m: 0.30
+    output_per_m: 2.50
+    cache_read_per_m: 0.03
+    note: "Text input rate. Multimodal input rates differ per type."
+  gemini-2.5-flash-lite:
+    provider: google
+    input_per_m: 0.10
+    output_per_m: 0.40
+    note: "No verified cache-read rate found; cached_input is an error."
+  gemini-2.5-pro:
+    provider: google
+    input_per_m: 1.25
+    output_per_m: 10.00
+    cache_read_per_m: 0.125
+    tier:
+      threshold_tokens: 200000
+      note: "Prompts above 200,000 tokens re-price: $2.50 in / $15.00 out."
+      input_per_m: 2.50
+      output_per_m: 15.00
+      cache_read_per_m: 0.25
+  gemini-3.8-flash:
+    provider: google
+    input_per_m: 0.75
+    output_per_m: 3.75
+    cache_read_per_m: 0.075
+    note: "Promotional rates through 31 Dec 2026; then $1.50 in / $7.50 out."
+  gemini-3.1-pro-preview:
+    provider: google
+    input_per_m: 2.00
+    output_per_m: 12.00
+    cache_read_per_m: 0.20
+    tier:
+      threshold_tokens: 200000
+      note: "Prompts above 200,000 tokens re-price: $4.00 in / $18.00 out."
+      input_per_m: 4.00
+      output_per_m: 18.00
+      cache_read_per_m: 0.40
