@@ -1,0 +1,6 @@
+{"turn": 1, "agent": "research", "depth": 1, "tokens": 1200, "summary": "Read the API docs for the billing endpoint"}
+{"turn": 2, "agent": "research", "depth": 2, "tokens": 900, "summary": "Searched for rate-limit details in the docs"}
+{"turn": 3, "agent": "research", "depth": 3, "tokens": 1400, "summary": "Checked the retry logic in the client library"}
+{"turn": 4, "agent": "research", "depth": 2, "tokens": 1100, "summary": "Wrote down the rate-limit numbers in a table"}
+{"turn": 5, "agent": "research", "depth": 2, "tokens": 800, "summary": "Drafted the billing section of the report"}
+{"turn": 6, "agent": "editor", "depth": 1, "tokens": 600, "summary": "Shortened the draft and checked the numbers"}
