@@ -1,0 +1,5 @@
+name: "token-guard"
+title: "Token & Context Cost-Guard"
+description: "Estimate token cost before sending, trim filler from context, and stop runaway spend with a circuit-breaker."
+category: "Work and knowledge"
+include_in_prompt: true
