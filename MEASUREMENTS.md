@@ -1,85 +1,190 @@
-# Token-Guard sample: measured results
+# Token & Context Cost-Guard — Measurements (v1.0.0)
 
-Sample built 2026-11-10. All numbers below are real outputs of
-`scripts/estimate.py`, run on this machine with the venv Python at
-`~/workspace/tools/token-guard/venv/bin/python`.
+All numbers are real runs of `scripts/estimate.py` with the tiktoken
+`cl100k_base` BPE tokenizer, on the files in `samples/`. Measured
+2026-11-10. Nothing here is simulated, estimated by hand, or averaged
+from other sources.
 
-## Method
+## Honest labels (read first)
 
-- Tokenizer: tiktoken `cl100k_base` (OpenAI GPT-4 family BPE), version 0.14.0.
-- Counts are ESTIMATES. Claude and other providers use different tokenizers,
-  so these numbers are not provider-exact billing. Never present them as a bill.
-- Cost figures use an assumed rate of $5.00 per 1M tokens, supplied on the
-  command line. That rate is an assumption for demo math, not a real price.
-- Sample prompts are in `samples/`. They were written for this test and are
-  not real user data.
+- **Counts are estimates, not billing.** `cl100k_base` is the OpenAI
+  GPT-4 family tokenizer. Claude and other providers use different
+  tokenizers — Claude models from 4.7 onward count about 30% MORE tokens
+  for the same text. A token count from this skill is a planning number,
+  never a bill.
+- **Cost appears only with a rate, and the rate is always labelled.**
+  `sourced` = from `config/pricing.yaml` (rates verified 2026-11-10
+  against each provider's official pricing page, cross-checked against
+  2–3 independent summaries). `assumed` = a rate the caller supplied
+  on the command line, never a real price. No rate, no cost.
+- **An unknown model is an error, never a guessed price.** If a model
+  is not in the pricing config, `price` and `--model` fail with exit 2
+  and list the known models.
+- Costs in this file are USD.
 
-## Results
+## 1. Trim — all rules (the headline)
 
-| Sample | Before | After trim | Saved | Saved % | Rules fired |
+| File | Before | After | Saved | Saved % | Rules that fired |
 |---|---|---|---|---|---|
-| bloated-brief.md | 618 | 584 | 34 | 5.5% | 2 filler lines |
-| dev-prompt.md | 554 | 554 | 0 | 0.0% | none |
-| chat-transcript.md | 300 | 270 | 30 | 10.0% | 5 filler lines |
-| Total | 1472 | 1408 | 64 | 4.3% | 7 filler lines |
+| `samples/bloated-brief.md` | 618 | 518 | 100 | 16.2% | filler_lines 4 |
+| `samples/dev-prompt.md` | 554 | 457 | 97 | 17.5% | duplicate_lines_anywhere 4, filler_phrases_stripped 2, restatements_dropped 1 |
+| `samples/chat-transcript.md` | 300 | 270 | 30 | 10.0% | filler_lines 5 |
+| `samples/repeat-blocks.md` | 480 | 335 | 145 | 30.2% | duplicate_blocks 3 |
+| `samples/restatement-heavy.md` | 264 | 237 | 27 | 10.2% | restatements_dropped 2 |
+| **Total** | **2,216** | **1,817** | **399** | **18.0%** | |
 
-Commands run (exact):
+### What was actually removed (verified by diff)
 
-```
-python scripts/estimate.py count --file samples/bloated-brief.md
-python scripts/estimate.py trim --file samples/bloated-brief.md
-python scripts/estimate.py count --file samples/dev-prompt.md
-python scripts/estimate.py trim --file samples/dev-prompt.md
-python scripts/estimate.py count --file samples/chat-transcript.md
-python scripts/estimate.py trim --file samples/chat-transcript.md
-```
+- **bloated-brief** — 4 whole filler lines: the "Great question! Here is a
+  comprehensive overview…" opener, a line that was four filler sentences
+  in a row ("I hope this helps! Let me know… Feel free to ask… I hope
+  this helps!"), the "In conclusion… To summarize… Thanks for reading!"
+  closing, and "Let me know if you have any questions."
+- **dev-prompt** — the 0% case is fixed. The 4 tool-list lines that
+  repeat later in the file, the trailing "Of course! " opener plus the
+  trailing "Let me know if you need anything else." sentence on the
+  closing line, and the repeated "Bugs first, security second,
+  performance third, style last." sentence.
+- **chat-transcript** — 5 trailing filler lines ("Thanks!", "Let me know
+  if you need anything else.", "I hope this helps!", "Feel free to reach
+  out if you have any other questions.", "Thanks!").
+- **repeat-blocks** — 3 whole blocks: the "Tools you may use" list twice
+  (heading + 4 lines, both repeats) and the repeated "The current website
+  is old…" paragraph.
+- **restatement-heavy** — 2 restated sentences: "Bugs first, security
+  second, performance third, style last." and "The tools listed above are
+  the only tools you are allowed to use." (Each repeats an earlier
+  sentence with the same content words in a different order.)
 
-## What the numbers mean
+## 2. Trim — each rule measured alone
 
-- The one sample trim rule (drop whole lines that are only filler, collapse
-  repeated blank lines, drop exact duplicate consecutive lines, strip trailing
-  whitespace) saves 5.5 to 10.0% on filler-heavy text.
-- On dev-prompt.md it saved 0. The repeated tool descriptions in that file
-  are NOT consecutive lines, so the consecutive-duplicate rule misses them,
-  and the long closing line starts with filler but exceeds the 140-character
-  guard. Both gaps are real and are listed under "Missing" below.
-- A diff of the trimmed brief confirmed exactly 2 lines removed:
-  "Great question! Here is a comprehensive overview of the project..."
-  and "Let me know if you have any questions."
+`trim --rules <name>` runs one rule, so every piece is proven on its own:
 
-## Circuit-breaker check (verified)
+| Rule | File | Before | After | Saved | Rule count |
+|---|---|---|---|---|---|
+| `line` (v0.1.0 baseline) | bloated-brief | 618 | 584 | 34 | filler_lines 2 |
+| `line` (v0.1.0 baseline) | dev-prompt | 554 | 554 | **0** | — (the 0% gap) |
+| `line` (v0.1.0 baseline) | chat-transcript | 300 | 270 | 30 | filler_lines 5 |
+| `phrases` (piece 2) | dev-prompt | 554 | 542 | 12 | filler_phrases_stripped 2 |
+| `line_anywhere` (piece 1) | repeat-blocks | 480 | 347 | 133 | duplicate_lines_anywhere 11 |
+| `block` (piece 1) | repeat-blocks | 480 | 335 | 145 | duplicate_blocks 3 |
+| `restatement` (piece 3) | restatement-heavy | 264 | 237 | 27 | restatements_dropped 2 |
 
-```
-python scripts/estimate.py budget --file samples/bloated-brief.md --max 500
--> status STOP_OVER_BUDGET, exit code 2, stderr STOP message printed
+Notes:
+- The `line` row reproduces the v0.1.0 numbers exactly — the old rule
+  was not changed, only extended.
+- `block` alone saves more than `line_anywhere` alone on repeat-blocks
+  (145 vs 133) because it removes the whole repeated section including
+  its heading. With all rules, `block` runs first and wins, so the
+  all-rules total is 145, not 133 + 145 — rules never double-count.
+- `restatement` catches near-identical wording (same content words,
+  different order or form, word-set Jaccard ≥ 0.8, both sentences with
+  5+ content words). A paraphrase that swaps in synonyms ("issues" for
+  "problems") shares too few words and survives — that is the documented
+  scope of the rule, not a bug. A restatement split across hard-wrapped
+  lines is not caught either; keep lines unwrapped for the strongest
+  check.
 
-python scripts/estimate.py budget --file samples/chat-transcript.md --max 500
--> status OK_WITHIN_BUDGET, exit code 0
-```
+## 3. Circuit-breaker (`budget`, `receipt`)
 
-## Cost receipt check (verified)
+- `budget --file samples/bloated-brief.md --max 500` →
+  `STOP_OVER_BUDGET`, exit code 2, STOP on stderr. (618 > 500.)
+- `budget --file samples/chat-transcript.md --max 500` →
+  `OK_WITHIN_BUDGET`, exit code 0. (300 ≤ 500.)
+- `receipt --file samples/bloated-brief.md --max 600 --model
+  claude-haiku-5-5` → after-trim 518, `OK_WITHIN_BUDGET`, sourced cost
+  **$0.000052** after trim vs **$0.000062** without trim.
+- `receipt --file samples/bloated-brief.md --max 500 --model
+  claude-haiku-5-5` → `STOP_OVER_BUDGET`, exit code 2, even after trim.
+- v0.1.0 assumed-rate behaviour intact: `receipt --max 1000
+  --price-per-m 5.0` on bloated-brief → $0.0026 after trim vs $0.0031
+  before (rate labelled as assumed).
 
-```
-python scripts/estimate.py receipt --file samples/bloated-brief.md --max 1000 --price-per-m 5.00
--> input 618, after trim 584, saved 34 (5.5%), status OK_WITHIN_BUDGET
--> estimated cost $0.0029 after trim vs $0.0031 without trim
-   (assumed $5.00 per 1M tokens, not a real price)
+## 4. Provider pricing (`price`) — config verified 2026-11-10
 
-python scripts/estimate.py receipt --file samples/bloated-brief.md --max 500 --price-per-m 5.00
--> status STOP_OVER_BUDGET, exit code 2
-```
+`config/pricing.yaml` holds 14 models (Anthropic 4, OpenAI 5, Google 5),
+each rate with its source and a `verified: 2026-11-10` date. Re-check the
+provider's official pricing page before any money decision — this is a
+snapshot, not a price guarantee.
 
-## Missing for the full skill
+| Check | Result |
+|---|---|
+| Haiku 5.5, 100,000 in / 20,000 out | **$0.02** (base tier, ≤100K prompt) |
+| Haiku 5.5, 150,000 in / 20,000 out | **$0.125** — tier applied, whole request re-priced at $0.50 in / $2.50 out |
+| GPT-6 Luna, 100,000 in (50,000 cached) / 5,000 out | **$0.008** (50k fresh × $0.10 + 50k cached × $0.01 + 5k out × $0.50) |
+| GPT-4o, 100,000 in (80,000 cached) / 5,000 out | **$0.20** (20k fresh × $2.50 + 80k cached × $1.25 + 5k out × $10.00) |
+| Gemini 3.8 Flash, batch, 10,000 in / 2,000 out | **$0.0075** (batch = 50% off fresh in/out) |
+| Unknown model (`gpt-99`) | error, exit 2, lists the 14 known models — never a guessed price |
+| Cached input on a model with no verified cache rate (Gemini 2.5 Flash-Lite) | error, exit 2 |
 
-1. Block-level dedup: catch repeated paragraphs and tool lists anywhere in
-   the text, not only consecutive duplicate lines.
-2. Filler inside long lines: detect filler phrases that open a longer line
-   instead of only whole short lines.
-3. Restatement detection: catch the same instruction said three ways
-   (the dev-prompt "bugs first, security second" repeats).
-4. Provider-aware pricing: real per-model input and output rates, kept as a
-   config file the user can update, never hard-coded as fact.
-5. MCP and tool trimming: load only the tools a task needs, with a measured
-   count before and after.
-6. Depth and token caps for subagent loops, plus a runaway-loop detector.
-7. Cache-aware session resume and a per-session cost receipt log.
+## 5. Tool trimming (`tools trim`) — piece 5
+
+Catalog: `samples/tool-catalog.json`, 10 tools with verbose
+descriptions and input schemas.
+
+| Check | Result |
+|---|---|
+| Keep 2 tools (`read_file`, `run_tests`) | 830 → **167 tokens, saved 663 (79.9%)** |
+| Same 2 tools, descriptions also stripped (`--show-stripped`) | 77 tokens — reported only, never the default; only safe when the caller re-supplies the descriptions at call time |
+| Needed tool missing from the catalog (`does_not_exist`) | warning on stderr, keeps the found tool: 830 → 91, saved 739 |
+
+Per-tool token counts (canonical JSON, `cl100k_base`): read_file 88,
+write_file 109, run_tests 77, search_code 94, check_syntax 74,
+git_status 62, git_diff 70, send_email 108, web_search 76, fetch_url 78.
+The biggest single saving is dropping tools the task never calls.
+
+## 6. Loop guard (`guard check`) — piece 6
+
+| Log | Caps | Result |
+|---|---|---|
+| `samples/agent-log-loop.jsonl` (same step 6× in a row) | depth 3, tokens 100,000, repeat 3 | **STOP_LOOP at turn 5**, exit 2 — stops at the 3rd consecutive repeat, before the remaining turns run |
+| `samples/agent-log-clean.jsonl` (6 varied turns) | depth 3, tokens 100,000, repeat 3 | **OK**, exit 0, cumulative 6,000 |
+| clean log | depth cap 2 | **STOP_DEPTH at turn 3**, exit 2 |
+| clean log | token cap 5,000 | **STOP_BUDGET at turn 5**, cumulative 5,400, exit 2 |
+
+## 7. Session resume (`resume plan`) — piece 7a
+
+State: `samples/session-state.json` (stable prefix 41 tokens, 8 history
+turns 139 tokens, compact summary 55 tokens), new turns:
+`samples/new-turns.json` (41 tokens).
+
+| Check | Result |
+|---|---|
+| Full resend vs resume (tokens only) | **221 → 137, saved 84 (38.0%)** |
+| Same, priced on Claude Haiku 5.5 (`--model claude-haiku-5-5`) | **$0.000022 → $0.000010, saved $0.000012** — prefix at the $0.01 cache-read rate, history NOT resent |
+| State file with no `history_summary` | clean error, exit 2 — the tool never invents a summary |
+
+## 8. Session receipts (`session add` / `session report`) — piece 7b
+
+Demo log: `samples/receipts-demo.jsonl` (4 turns, generated by the tool
+itself). Report:
+
+| | |
+|---|---|
+| Turns | 4 |
+| Total tokens | 206,500 (171,000 in + 35,500 out, 50,000 cached) |
+| Cost, sourced | **$0.0255** (Haiku $0.0155 + GPT-6 Luna $0.0100) |
+| Cost, assumed | **$0.05** (one turn at a caller-supplied $2.00/1M) |
+| Turns without cost | 1 (no rate supplied — tokens only, cost null) |
+
+Sourced and assumed costs are reported separately, never added together.
+Per-session cost sums are rounded to 6 decimals.
+
+## 9. What the full skill still does not cover
+
+- **Synonym paraphrases** defeat the restatement rule (see §2). A
+  semantic check would need embeddings — deliberately out of scope for
+  a local, free, no-API-key tool.
+- **Restatements split across hard-wrapped lines** are not caught (the
+  rule compares sentences within a line).
+- **Cache write costs** are not charged: the config lists the 1.25× /
+  2× multipliers, but `price`/`resume` only charge cache *reads*. A
+  first-turn cache write costs more than the read — the totals here are
+  steady-state, not first-run.
+- **Batch + cache together** is an approximation: batch halves fresh
+  input/output rates; the cached rate is left as listed.
+- **Claude 4.7+ tokenizer drift** (~30% more tokens for the same text)
+  is warned about in the config, not modelled in the counts.
+- **Prices change.** Every rate in `config/pricing.yaml` is dated
+  2026-11-10. If a rate cannot be re-verified, drop it from the file
+  instead of guessing.
