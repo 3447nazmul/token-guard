@@ -1,0 +1,8 @@
+{"turn": 1, "agent": "research", "depth": 1, "tokens": 1200, "summary": "Read the API docs for the billing endpoint"}
+{"turn": 2, "agent": "research", "depth": 2, "tokens": 900, "summary": "Searched for rate-limit details in the docs"}
+{"turn": 3, "agent": "research", "depth": 3, "tokens": 1400, "summary": "Checked the retry logic in the client library"}
+{"turn": 4, "agent": "research", "depth": 3, "tokens": 1400, "summary": "Checked the retry logic in the client library"}
+{"turn": 5, "agent": "research", "depth": 3, "tokens": 1400, "summary": "Checked the retry logic in the client library"}
+{"turn": 6, "agent": "research", "depth": 3, "tokens": 1400, "summary": "Checked the retry logic in the client library"}
+{"turn": 7, "agent": "research", "depth": 3, "tokens": 1400, "summary": "Checked the retry logic in the client library"}
+{"turn": 8, "agent": "research", "depth": 3, "tokens": 1400, "summary": "Checked the retry logic in the client library"}
