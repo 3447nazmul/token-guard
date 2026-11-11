@@ -1,4 +1,6 @@
-# Token & Context Cost-Guard (`token-guard`)
+# token-guard — Token & Context Cost-Guard for AI Agents
+
+A free, local-first token counter and cost guard for AI agent sessions — count, trim, budget, and price before you send.
 
 **Estimate token cost before you send it. Trim the filler. Price it from real rates. Stop runaway spend before it starts.**
 
@@ -52,7 +54,7 @@ resume plan --state samples/session-state.json --new-turns samples/new-turns.jso
 
 Rates are a **snapshot verified 2026-11-10** against each provider's official pricing page (see `config/pricing.yaml`). Re-check the official page before any money decision. An unknown model is an error, never a guessed price.
 
-## Quick start
+## Quick start — count, trim, budget, and price
 
 Requires Python 3 with `tiktoken` and `PyYAML` installed (a venv is enough):
 
@@ -88,7 +90,7 @@ python scripts/estimate.py session add --log receipts.jsonl --session sess-001 -
 python scripts/estimate.py session report --log receipts.jsonl
 ```
 
-Rules for honest use:
+Honest-use rules:
 
 - State the tokenizer in every answer, and say the numbers are estimates.
 - Never present an estimate as a bill — say “about 618 tokens by estimate” and name the tokenizer in the same sentence.
