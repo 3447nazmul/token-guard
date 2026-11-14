@@ -1,8 +1,9 @@
 # Provider pricing snapshot — Token & Context Cost-Guard.
 #
-# Rates are USD per 1,000,000 tokens. Verified: 2026-11-10.
-# Sources: each provider's official pricing page, cross-checked against
-# 2-3 independent summaries per provider (see `source:` below).
+# Rates are USD per 1,000,000 tokens. Verified: 2026-11-14.
+# Sources: each provider's official pricing page, read 2026-11-14 and
+# cross-checked against 2-3 independent summaries per provider (see
+# `source:` below).
 #
 # THIS IS A SNAPSHOT, NOT A PRICE GUARANTEE. Providers change rates.
 # Re-check the official pricing page before any money decision. If a
@@ -16,26 +17,37 @@
 # changes. A cost built on cl100k_base counts is an estimate,
 # never a bill.
 
-verified: "2026-11-10"
+verified: "2026-11-14"
 
 source:
   anthropic: >-
-    Anthropic pricing documentation
+    Anthropic pricing documentation, read 2026-11-14
     (platform.claude.com/docs/en/about-claude/pricing), cross-checked
-    via maximem.ai (27 Oct 2026), licenseware.io (3 Nov 2026) and
-    infro.io (9 Nov 2026). Tier rule: above 200,000 prompt tokens
-    (Haiku: 100,000) the whole request re-prices at the higher rate.
+    via octomind.run (3 Nov 2026), stage.paywithlocus.com
+    (10 Nov 2026) and sentra.app (13 Nov 2026). Tier rule: only Haiku
+    5.5 is priced by prompt length (above 100,000 prompt tokens the
+    whole request re-prices at the higher rate). Sonnet 5.5 and Opus
+    5.5 carry NO long-prompt surcharge: the official page states the
+    full 1M-token context is billed at standard pricing, so the 200K
+    tier from the 2026-11-10 snapshot was removed — it could not be
+    re-verified.
   openai: >-
-    OpenAI API pricing page (openai.com/api/pricing), cross-checked via
-    llm-track.com (20 Oct 2026), uniroute.app (27 Oct 2026) and
-    requesty.ai (3 Nov 2026). Note: GPT-4o, GPT-4o mini, GPT-4.1 and
-    GPT-4.1 mini leave the OpenAI API on 14 January 2027 (notice
-    14 October 2026); GPT-6 Luna is the recommended replacement.
+    OpenAI API pricing page, read 2026-11-14
+    (developers.openai.com/api/docs/pricing), cross-checked via
+    digintoai.com, requesty.ai (3 Nov 2026) and freeaidevtools.com
+    (11 Nov 2026). Note: GPT-4o, GPT-4o mini, GPT-4.1 and GPT-4.1 mini
+    leave the OpenAI API on 14 January 2027 (notice 14 October 2026);
+    GPT-6 Luna is the recommended replacement.
   google: >-
-    Google Gemini API pricing (ai.google.dev/gemini-api/docs/pricing),
-    cross-checked via morphllm.com (25 Oct 2026) and llmwaves.com
-    (11 Sep 2026). Gemini 3.8 Flash promotional rates run through
-    31 Dec 2026, then double on 1 Jan 2027.
+    Google Gemini API pricing, read 2026-11-14
+    (ai.google.dev/gemini-api/docs/pricing), cross-checked via
+    morphllm.com (25 Oct 2026), kissapi.ai (9 Nov 2026) and
+    devhunt.org (2 Nov 2026). Gemini 2.5 Pro and Gemini 2.5 Flash are
+    deprecated: from 1 Dec 2026 their requests route to Gemini 3.8
+    Flash and Gemini 3.5 Flash-Lite at those models' rates. Gemini 4
+    Argon and Carbon cost $2.00/$10.00 through 30 Nov 2026, then
+    $4.00/$20.00. Gemini 3.8 and 3.6 Flash promotional rates run
+    through 31 Dec 2026, then double on 1 Jan 2027.
 
 # Batch API costs 50% of the on-demand input/output rate on all three
 # providers. Cache reads cost about 10% of the input rate (10x cheaper).
@@ -61,29 +73,31 @@ models:
     input_per_m: 2.00
     output_per_m: 10.00
     cache_read_per_m: 0.10
-    tier:
-      threshold_tokens: 200000
-      note: "Prompts above 200,000 tokens re-price: $4.00 in / $20.00 out."
-      input_per_m: 4.00
-      output_per_m: 20.00
-      cache_read_per_m: 0.20
+    note: "No long-prompt surcharge: full 1M context at standard pricing."
   claude-opus-5-5:
     provider: anthropic
     input_per_m: 4.00
     output_per_m: 20.00
     cache_read_per_m: 0.20
-    tier:
-      threshold_tokens: 200000
-      note: "Prompts above 200,000 tokens re-price: $8.00 in / $40.00 out."
-      input_per_m: 8.00
-      output_per_m: 40.00
-      cache_read_per_m: 0.40
+    note: "No long-prompt surcharge: full 1M context at standard pricing."
   claude-fable-5-1:
     provider: anthropic
     input_per_m: 10.00
     output_per_m: 50.00
     cache_read_per_m: 0.25
     note: "Highest-tier Anthropic model in this snapshot."
+  claude-fable-5-2:
+    provider: anthropic
+    input_per_m: 8.00
+    output_per_m: 40.00
+    cache_read_per_m: 0.20
+    note: "New top model; cheaper than Fable 5.1."
+  claude-mythos-5-2:
+    provider: anthropic
+    input_per_m: 8.00
+    output_per_m: 40.00
+    cache_read_per_m: 0.20
+    note: "New top model; same rates as Fable 5.2."
   gpt-4o:
     provider: openai
     input_per_m: 2.50
@@ -114,22 +128,42 @@ models:
     output_per_m: 0.50
     cached_input_per_m: 0.01
     note: "Replacement for the GPT-4o family."
+  gpt-6-astra:
+    provider: openai
+    input_per_m: 10.00
+    output_per_m: 50.00
+    cached_input_per_m: 1.00
+    note: "Current flagship."
+  gpt-6.1-sol:
+    provider: openai
+    input_per_m: 2.00
+    output_per_m: 10.00
+    cached_input_per_m: 0.10
+    note: "Current general model."
+  gpt-6.1-terra:
+    provider: openai
+    input_per_m: 1.00
+    output_per_m: 5.00
+    cached_input_per_m: 0.05
+    note: "Current mid-tier model."
   gemini-2.5-flash:
     provider: google
     input_per_m: 0.30
     output_per_m: 2.50
     cache_read_per_m: 0.03
-    note: "Text input rate. Multimodal input rates differ per type."
+    note: "Text input rate. Multimodal input rates differ per type. Deprecated: from 1 Dec 2026 requests route to Gemini 3.5 Flash-Lite at its rates."
   gemini-2.5-flash-lite:
     provider: google
     input_per_m: 0.10
     output_per_m: 0.40
-    note: "No verified cache-read rate found; cached_input is an error."
+    cache_read_per_m: 0.01
+    note: "Cache-read rate $0.01 verified 2026-11-14."
   gemini-2.5-pro:
     provider: google
     input_per_m: 1.25
     output_per_m: 10.00
     cache_read_per_m: 0.125
+    note: "Deprecated: from 1 Dec 2026 requests route to Gemini 3.8 Flash at its rates."
     tier:
       threshold_tokens: 200000
       note: "Prompts above 200,000 tokens re-price: $2.50 in / $15.00 out."
@@ -153,3 +187,33 @@ models:
       input_per_m: 4.00
       output_per_m: 18.00
       cache_read_per_m: 0.40
+  gemini-4-argon:
+    provider: google
+    input_per_m: 2.00
+    output_per_m: 10.00
+    cache_read_per_m: 0.10
+    note: "$2.00 in / $10.00 out through 30 Nov 2026; $4.00 / $20.00 from 1 Dec 2026."
+  gemini-4-carbon:
+    provider: google
+    input_per_m: 2.00
+    output_per_m: 10.00
+    cache_read_per_m: 0.10
+    note: "Most capable reasoning model. $2.00 in / $10.00 out through 30 Nov 2026; $4.00 / $20.00 from 1 Dec 2026."
+  gemini-4-hydrogen:
+    provider: google
+    input_per_m: 1.50
+    output_per_m: 7.50
+    cache_read_per_m: 0.075
+    note: "Launched 12 Nov 2026."
+  gemini-3.6-flash:
+    provider: google
+    input_per_m: 0.75
+    output_per_m: 3.75
+    cache_read_per_m: 0.075
+    note: "Previous-generation Flash; same rates as 3.8 Flash. Promotional rates through 31 Dec 2026; then $1.50 in / $7.50 out."
+  gemini-3.5-flash-lite:
+    provider: google
+    input_per_m: 0.30
+    output_per_m: 2.50
+    cache_read_per_m: 0.03
+    note: "Routing target for Gemini 2.5 Flash from 1 Dec 2026."
