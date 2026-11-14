@@ -1,8 +1,10 @@
 # Token & Context Cost-Guard — Measurements (v1.0.0)
 
 All numbers are real runs of `scripts/estimate.py` with the tiktoken
-`cl100k_base` BPE tokenizer, on the files in `samples/`. Measured
-2026-11-10. Nothing here is simulated, estimated by hand, or averaged
+`cl100k_base` BPE tokenizer, on the files in `samples/`. First measured
+2026-11-10; re-measured 2026-11-14 — every number below reproduced
+exactly, and the pricing section (§4) was re-verified and updated.
+Nothing here is simulated, estimated by hand, or averaged
 from other sources.
 
 ## Honest labels (read first)
@@ -13,7 +15,7 @@ from other sources.
   for the same text. A token count from this skill is a planning number,
   never a bill.
 - **Cost appears only with a rate, and the rate is always labelled.**
-  `sourced` = from `config/pricing.yaml` (rates verified 2026-11-10
+  `sourced` = from `config/pricing.yaml` (rates verified 2026-11-14
   against each provider's official pricing page, cross-checked against
   2–3 independent summaries). `assumed` = a rate the caller supplied
   on the command line, never a real price. No rate, no cost.
@@ -100,22 +102,39 @@ Notes:
   --price-per-m 5.0` on bloated-brief → $0.0026 after trim vs $0.0031
   before (rate labelled as assumed).
 
-## 4. Provider pricing (`price`) — config verified 2026-11-10
+## 4. Provider pricing (`price`) — config verified 2026-11-14
 
-`config/pricing.yaml` holds 14 models (Anthropic 4, OpenAI 5, Google 5),
-each rate with its source and a `verified: 2026-11-10` date. Re-check the
+`config/pricing.yaml` holds 24 models (Anthropic 6, OpenAI 8, Google 10),
+each rate with its source and a `verified: 2026-11-14` date. Re-check the
 provider's official pricing page before any money decision — this is a
 snapshot, not a price guarantee.
+
+What the 2026-11-14 re-verification changed: 10 models added (Claude
+Fable 5.2, Claude Mythos 5.2, GPT-6 Astra, GPT-6.1 Sol, GPT-6.1 Terra,
+Gemini 4 Argon, Gemini 4 Carbon, Gemini 4 Hydrogen, Gemini 3.6 Flash,
+Gemini 3.5 Flash-Lite); the Sonnet 5.5 / Opus 5.5 200K tiers were
+removed — Anthropic's official page bills the full 1M context at
+standard pricing, so the tier could not be re-verified; Gemini 2.5
+Flash-Lite gained a verified cache-read rate ($0.01); Gemini 2.5 Pro
+and 2.5 Flash are marked deprecated (from 1 Dec 2026 their requests
+route to Gemini 3.8 Flash and 3.5 Flash-Lite).
 
 | Check | Result |
 |---|---|
 | Haiku 5.5, 100,000 in / 20,000 out | **$0.02** (base tier, ≤100K prompt) |
 | Haiku 5.5, 150,000 in / 20,000 out | **$0.125** — tier applied, whole request re-priced at $0.50 in / $2.50 out |
+| Sonnet 5.5, 250,000 in / 20,000 out | **$0.70** — flat, no tier: the 200K tier was removed 2026-11-14 (official page: full 1M context at standard pricing) |
+| Opus 5.5, 250,000 in / 20,000 out | **$1.40** — flat, no tier, same reason as Sonnet |
+| Fable 5.2, 100,000 in / 20,000 out | **$1.60** (new top model, $8 in / $40 out) |
+| GPT-6.1 Sol, 100,000 in (50,000 cached) / 20,000 out | **$0.305** (50k fresh × $2.00 + 50k cached × $0.10 + 20k out × $10.00) |
 | GPT-6 Luna, 100,000 in (50,000 cached) / 5,000 out | **$0.008** (50k fresh × $0.10 + 50k cached × $0.01 + 5k out × $0.50) |
 | GPT-4o, 100,000 in (80,000 cached) / 5,000 out | **$0.20** (20k fresh × $2.50 + 80k cached × $1.25 + 5k out × $10.00) |
+| Gemini 4 Argon, 100,000 in / 20,000 out | **$0.40** ($2.00 in / $10.00 out through 30 Nov 2026) |
+| Gemini 4 Hydrogen, 100,000 in / 20,000 out | **$0.30** ($1.50 in / $7.50 out; launched 12 Nov 2026) |
+| Gemini 2.5 Flash-Lite, 100,000 in (50,000 cached) / 20,000 out | **$0.0135** (50k fresh × $0.10 + 50k cached × $0.01 + 20k out × $0.40) — cache-read rate verified 2026-11-14; this used to be an error |
+| Gemini 3.5 Flash-Lite, 100,000 in (50,000 cached) / 20,000 out | **$0.0665** (50k fresh × $0.30 + 50k cached × $0.03 + 20k out × $2.50) |
 | Gemini 3.8 Flash, batch, 10,000 in / 2,000 out | **$0.0075** (batch = 50% off fresh in/out) |
-| Unknown model (`gpt-99`) | error, exit 2, lists the 14 known models — never a guessed price |
-| Cached input on a model with no verified cache rate (Gemini 2.5 Flash-Lite) | error, exit 2 |
+| Unknown model (`gpt-99`) | error, exit 2, lists the 24 known models — never a guessed price |
 
 ## 5. Tool trimming (`tools trim`) — piece 5
 
@@ -186,5 +205,5 @@ Per-session cost sums are rounded to 6 decimals.
 - **Claude 4.7+ tokenizer drift** (~30% more tokens for the same text)
   is warned about in the config, not modelled in the counts.
 - **Prices change.** Every rate in `config/pricing.yaml` is dated
-  2026-11-10. If a rate cannot be re-verified, drop it from the file
+  2026-11-14. If a rate cannot be re-verified, drop it from the file
   instead of guessing.
