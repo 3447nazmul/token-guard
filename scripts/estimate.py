@@ -12,7 +12,7 @@ ESTIMATES. Claude and other providers use different tokenizers, so these
 numbers are not provider-exact billing. Never present them as a bill.
 
 Cost: computed from config/pricing.yaml only when the caller names a model
-(rates there are sourced and dated, snapshot 2026-11-10), or from a
+(rates there are sourced and dated, snapshot 2026-11-14), or from a
 --price-per-m rate the caller supplies (labelled as assumed, never as a
 real price). An unknown model is an error, never a guessed price. Rates
 change: re-check the provider's official pricing page before any money
