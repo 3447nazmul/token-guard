@@ -2,8 +2,9 @@
 
 All numbers are real runs of `scripts/estimate.py` with the tiktoken
 `cl100k_base` BPE tokenizer, on the files in `samples/`. First measured
-2026-11-10; re-measured 2026-11-14 — every number below reproduced
-exactly, and the pricing section (§4) was re-verified and updated.
+2026-11-10; re-measured 2026-11-14 and 2026-11-17 — every number below reproduced
+exactly, and the pricing section (§4) was re-verified and updated
+(53 checks, 0 failures, 2026-11-17).
 Nothing here is simulated, estimated by hand, or averaged
 from other sources.
 
@@ -102,12 +103,22 @@ Notes:
   --price-per-m 5.0` on bloated-brief → $0.0026 after trim vs $0.0031
   before (rate labelled as assumed).
 
-## 4. Provider pricing (`price`) — config verified 2026-11-14
+## 4. Provider pricing (`price`) — config verified 2026-11-17
 
-`config/pricing.yaml` holds 24 models (Anthropic 6, OpenAI 8, Google 10),
-each rate with its source and a `verified: 2026-11-14` date. Re-check the
+`config/pricing.yaml` holds 26 models (Anthropic 7, OpenAI 9, Google 10),
+each rate with its source and a `verified: 2026-11-17` date. Re-check the
 provider's official pricing page before any money decision — this is a
 snapshot, not a price guarantee.
+
+What the 2026-11-17 re-verification changed: 2 models added (Claude
+Mythos 5.1, $10/$50, cache $0.25 — trusted access only; GPT-5.6 Sol,
+promotional $4/$20, cached $0.40, through 30 Nov 2026, list $5/$30
+after). Every other rate re-verified unchanged against the three
+official pricing pages. OpenAI's main table now lists the GPT-6 family
+only; the four GPT-4o-family rates are the 2026-11-14 verified snapshot
+(the models stay live until 14 Jan 2027). New notes in SKILL.md: the
+config does NOT apply Anthropic Fast mode, US-only inference (1.1x),
+or OpenAI regional processing (10% uplift).
 
 What the 2026-11-14 re-verification changed: 10 models added (Claude
 Fable 5.2, Claude Mythos 5.2, GPT-6 Astra, GPT-6.1 Sol, GPT-6.1 Terra,
@@ -126,6 +137,8 @@ route to Gemini 3.8 Flash and 3.5 Flash-Lite).
 | Sonnet 5.5, 250,000 in / 20,000 out | **$0.70** — flat, no tier: the 200K tier was removed 2026-11-14 (official page: full 1M context at standard pricing) |
 | Opus 5.5, 250,000 in / 20,000 out | **$1.40** — flat, no tier, same reason as Sonnet |
 | Fable 5.2, 100,000 in / 20,000 out | **$1.60** (new top model, $8 in / $40 out) |
+| Mythos 5.1, 100,000 in / 20,000 out | **$2.00** (new 2026-11-17, $10 in / $50 out — trusted access only) |
+| GPT-5.6 Sol, 100,000 in (50,000 cached) / 20,000 out | **$0.62** (new 2026-11-17: 50k fresh × $4.00 + 50k cached × $0.40 + 20k out × $20.00 — promotional rate through 30 Nov 2026) |
 | GPT-6.1 Sol, 100,000 in (50,000 cached) / 20,000 out | **$0.305** (50k fresh × $2.00 + 50k cached × $0.10 + 20k out × $10.00) |
 | GPT-6 Luna, 100,000 in (50,000 cached) / 5,000 out | **$0.008** (50k fresh × $0.10 + 50k cached × $0.01 + 5k out × $0.50) |
 | GPT-4o, 100,000 in (80,000 cached) / 5,000 out | **$0.20** (20k fresh × $2.50 + 80k cached × $1.25 + 5k out × $10.00) |
@@ -134,7 +147,7 @@ route to Gemini 3.8 Flash and 3.5 Flash-Lite).
 | Gemini 2.5 Flash-Lite, 100,000 in (50,000 cached) / 20,000 out | **$0.0135** (50k fresh × $0.10 + 50k cached × $0.01 + 20k out × $0.40) — cache-read rate verified 2026-11-14; this used to be an error |
 | Gemini 3.5 Flash-Lite, 100,000 in (50,000 cached) / 20,000 out | **$0.0665** (50k fresh × $0.30 + 50k cached × $0.03 + 20k out × $2.50) |
 | Gemini 3.8 Flash, batch, 10,000 in / 2,000 out | **$0.0075** (batch = 50% off fresh in/out) |
-| Unknown model (`gpt-99`) | error, exit 2, lists the 24 known models — never a guessed price |
+| Unknown model (`gpt-99`) | error, exit 2, lists the 26 known models — never a guessed price |
 
 ## 5. Tool trimming (`tools trim`) — piece 5
 
