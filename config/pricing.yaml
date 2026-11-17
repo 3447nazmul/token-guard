@@ -17,32 +17,43 @@
 # changes. A cost built on cl100k_base counts is an estimate,
 # never a bill.
 
-verified: "2026-11-14"
+verified: "2026-11-17"
 
 source:
   anthropic: >-
-    Anthropic pricing documentation, read 2026-11-14
+    Anthropic pricing documentation, re-read 2026-11-17
     (platform.claude.com/docs/en/about-claude/pricing), cross-checked
-    via octomind.run (3 Nov 2026), stage.paywithlocus.com
-    (10 Nov 2026) and sentra.app (13 Nov 2026). Tier rule: only Haiku
+    via laozhang.ai (Mythos 5.1 $10/$50, cache $0.25), octomind.run
+    (3 Nov 2026) and sentra.app (13 Nov 2026). All six Nov 14 rates
+    re-verified unchanged. NEW: Claude Mythos 5.1 added ($10/$50,
+    cache $0.25) — same tier as Fable 5.1, but trusted access only
+    (verified organizations, Project Glasswing). Tier rule: only Haiku
     5.5 is priced by prompt length (above 100,000 prompt tokens the
     whole request re-prices at the higher rate). Sonnet 5.5 and Opus
     5.5 carry NO long-prompt surcharge: the official page states the
     full 1M-token context is billed at standard pricing, so the 200K
     tier from the 2026-11-10 snapshot was removed — it could not be
-    re-verified.
+    re-verified. Fast mode (new on the page): Fable 5.2 $16/$80,
+    Mythos 5.2 $16/$80, Opus 5.5 $8/$40, Opus 5/4.8 $10/$50.
+    Data residency: US-only inference (inference_geo "us") adds a
+    1.1x multiplier on Claude 4.6 and later.
   openai: >-
-    OpenAI API pricing page, read 2026-11-14
+    OpenAI API pricing page, re-read 2026-11-17
     (developers.openai.com/api/docs/pricing), cross-checked via
-    digintoai.com, requesty.ai (3 Nov 2026) and freeaidevtools.com
-    (11 Nov 2026). Note: GPT-4o, GPT-4o mini, GPT-4.1 and GPT-4.1 mini
-    leave the OpenAI API on 14 January 2027 (notice 14 October 2026);
-    GPT-6 Luna is the recommended replacement.
+    aitokensai.com, odnoga.com and lmfinder.ai (all 2026-11-17,
+    GPT-5.6 Sol $4/$20 promo, cached $0.40) and apidog.com (price
+    cuts, 2026-11-02). The main table now lists the GPT-6 family
+    only; the four GPT-4o-family rates below are the 2026-11-14
+    verified snapshot — the models stay live until 14 Jan 2027
+    (notice 14 Oct 2026), GPT-6 Luna is the recommended replacement.
+    NEW: GPT-5.6 Sol added — promotional $4/$20, cached $0.40,
+    through 30 Nov 2026; list price $5/$30 after. Regional
+    processing (data residency) adds a 10% uplift on models
+    released on or after 5 Mar 2026.
   google: >-
-    Google Gemini API pricing, read 2026-11-14
-    (ai.google.dev/gemini-api/docs/pricing), cross-checked via
-    morphllm.com (25 Oct 2026), kissapi.ai (9 Nov 2026) and
-    devhunt.org (2 Nov 2026). Gemini 2.5 Pro and Gemini 2.5 Flash are
+    Google Gemini API pricing, re-read 2026-11-17
+    (ai.google.dev/gemini-api/docs/pricing), all ten rates
+    re-verified unchanged. Gemini 2.5 Pro and Gemini 2.5 Flash are
     deprecated: from 1 Dec 2026 their requests route to Gemini 3.8
     Flash and Gemini 3.5 Flash-Lite at those models' rates. Gemini 4
     Argon and Carbon cost $2.00/$10.00 through 30 Nov 2026, then
@@ -86,6 +97,12 @@ models:
     output_per_m: 50.00
     cache_read_per_m: 0.25
     note: "Highest-tier Anthropic model in this snapshot."
+  claude-mythos-5-1:
+    provider: anthropic
+    input_per_m: 10.00
+    output_per_m: 50.00
+    cache_read_per_m: 0.25
+    note: "Same rates as Fable 5.1. Trusted access only: verified organizations (Project Glasswing), not self-serve."
   claude-fable-5-2:
     provider: anthropic
     input_per_m: 8.00
@@ -146,6 +163,12 @@ models:
     output_per_m: 5.00
     cached_input_per_m: 0.05
     note: "Current mid-tier model."
+  gpt-5-6-sol:
+    provider: openai
+    input_per_m: 4.00
+    output_per_m: 20.00
+    cached_input_per_m: 0.40
+    note: "Promotional $4/$20 through 30 Nov 2026; list $5/$30 after. GPT-6.1 Sol ($2/$10) is cheaper anyway."
   gemini-2.5-flash:
     provider: google
     input_per_m: 0.30
