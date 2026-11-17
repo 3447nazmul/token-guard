@@ -7,14 +7,14 @@
 - **Estimate** — token count, characters, and words for any file, before it is sent.
 - **Trim** — five rules: filler lines, filler phrases inside long lines, repeated blocks, duplicate lines anywhere, and restated sentences.
 - **Budget (circuit-breaker)** — set a token cap; over budget the run stops with exit code 2 and a STOP message.
-- **Price** — cost from real provider rates in `config/pricing.yaml` (24 models, verified 2026-11-14), with prompt-length tiers, batch discount, and cache-read rates.
+- **Price** — cost from real provider rates in `config/pricing.yaml` (26 models, verified 2026-11-17), with prompt-length tiers, batch discount, and cache-read rates.
 - **Tools** — keep only the tools a task needs from an MCP/tool catalog, with a measured before/after count.
 - **Guard** — depth and token caps plus a runaway-loop detector for subagent session logs.
 - **Resume & receipts** — cache-aware session resume plan, and a per-session receipt log.
 
 > **Version 1.0.0.** All seven pieces from the sample's missing list are built and measured below. The numbers are real runs, not estimates of the estimates.
 
-## Measured results (real runs, 2026-11-14)
+## Measured results (real runs, 2026-11-17)
 
 Tokenizer: **tiktoken `cl100k_base`** (OpenAI GPT-4 family BPE), version 0.14.0. Counts are **estimates, not provider-exact billing** — Claude and other providers use different tokenizers. Never read these numbers as a bill.
 
@@ -50,7 +50,7 @@ resume plan --state samples/session-state.json --new-turns samples/new-turns.jso
 → 221 → 137 tokens (38.0% saved); $0.000022 → $0.000010
 ```
 
-Rates are a **snapshot verified 2026-11-14** against each provider's official pricing page (see `config/pricing.yaml`). Re-check the official page before any money decision. An unknown model is an error, never a guessed price.
+Rates are a **snapshot verified 2026-11-17** against each provider's official pricing page (see `config/pricing.yaml`). Re-check the official page before any money decision. An unknown model is an error, never a guessed price.
 
 ## Quick start
 
@@ -99,7 +99,7 @@ Rules for honest use:
 
 - `SKILL.md` — the skill rules (v1.0.0, MIT): estimate, trim, circuit-breaker, receipt, pricing, tool trimming, loop guard, resume, session receipts, and the honesty rules.
 - `skill.yaml` — skill identity (name, title, description, category, version 1.0.0).
-- `config/pricing.yaml` — provider rates, sourced and dated 2026-11-14 (24 models).
+- `config/pricing.yaml` — provider rates, sourced and dated 2026-11-17 (26 models).
 - `scripts/estimate.py` — the working tool: `count`, `trim`, `budget`, `receipt`, `price`, `tools trim`, `guard check`, `resume plan`, `session add/report`.
 - `samples/` — the files the numbers above were measured on: `bloated-brief.md`, `dev-prompt.md`, `chat-transcript.md`, `repeat-blocks.md`, `restatement-heavy.md`, `tool-catalog.json`, `agent-log-loop.jsonl`, `agent-log-clean.jsonl`, `session-state.json`, `new-turns.json`, `receipts-demo.jsonl`.
 - `MEASUREMENTS.md` — the full measured record: method, per-rule counts, and every command's verified result.
@@ -109,7 +109,7 @@ Rules for honest use:
 - Synonym paraphrases defeat the restatement rule; a semantic check would need embeddings — deliberately out of scope for a local, free, no-API-key tool.
 - Restatements split across hard-wrapped lines are not caught.
 - Cache write costs are not charged (steady-state totals only).
-- Rates are a 2026-11-14 snapshot. If a rate cannot be re-verified, drop it from `config/pricing.yaml` instead of guessing.
+- Rates are a 2026-11-17 snapshot. If a rate cannot be re-verified, drop it from `config/pricing.yaml` instead of guessing.
 
 ## License
 
