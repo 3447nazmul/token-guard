@@ -1,7 +1,7 @@
 # Provider pricing snapshot — Token & Context Cost-Guard.
 #
-# Rates are USD per 1,000,000 tokens. Verified: 2026-11-14.
-# Sources: each provider's official pricing page, read 2026-11-14 and
+# Rates are USD per 1,000,000 tokens. Verified: 2026-11-21.
+# Sources: each provider's official pricing page, read 2026-11-21 and
 # cross-checked against 2-3 independent summaries per provider (see
 # `source:` below).
 #
@@ -17,17 +17,17 @@
 # changes. A cost built on cl100k_base counts is an estimate,
 # never a bill.
 
-verified: "2026-11-17"
+verified: "2026-11-21"
 
 source:
   anthropic: >-
-    Anthropic pricing documentation, re-read 2026-11-17
+    Anthropic pricing documentation, re-read 2026-11-21
     (platform.claude.com/docs/en/about-claude/pricing), cross-checked
     via laozhang.ai (Mythos 5.1 $10/$50, cache $0.25), octomind.run
-    (3 Nov 2026) and sentra.app (13 Nov 2026). All six Nov 14 rates
-    re-verified unchanged. NEW: Claude Mythos 5.1 added ($10/$50,
-    cache $0.25) — same tier as Fable 5.1, but trusted access only
-    (verified organizations, Project Glasswing). Tier rule: only Haiku
+    (3 Nov 2026) and sentra.app (13 Nov 2026). All seven rates
+    re-verified unchanged. Claude Mythos 5.1 ($10/$50, cache $0.25)
+    — same tier as Fable 5.1, but trusted access only (verified
+    organizations, Project Glasswing). Tier rule: only Haiku
     5.5 is priced by prompt length (above 100,000 prompt tokens the
     whole request re-prices at the higher rate). Sonnet 5.5 and Opus
     5.5 carry NO long-prompt surcharge: the official page states the
@@ -38,20 +38,26 @@ source:
     Data residency: US-only inference (inference_geo "us") adds a
     1.1x multiplier on Claude 4.6 and later.
   openai: >-
-    OpenAI API pricing page, re-read 2026-11-17
+    OpenAI API pricing page, re-read 2026-11-21
     (developers.openai.com/api/docs/pricing), cross-checked via
-    aitokensai.com, odnoga.com and lmfinder.ai (all 2026-11-17,
-    GPT-5.6 Sol $4/$20 promo, cached $0.40) and apidog.com (price
-    cuts, 2026-11-02). The main table now lists the GPT-6 family
-    only; the four GPT-4o-family rates below are the 2026-11-14
-    verified snapshot — the models stay live until 14 Jan 2027
-    (notice 14 Oct 2026), GPT-6 Luna is the recommended replacement.
-    NEW: GPT-5.6 Sol added — promotional $4/$20, cached $0.40,
-    through 30 Nov 2026; list price $5/$30 after. Regional
-    processing (data residency) adds a 10% uplift on models
-    released on or after 5 Mar 2026.
+    community.openai.com launch post (17 Nov 2026), betanews.com,
+    ghacks.net and explainx.ai (all 2026-11-17/18, GPT-6.2 Astra
+    $8/$40 cached $0.40; GPT-6.2 Sol $2/$10 cached $0.10) and
+    reflektlab.ai / licenseware.io (15 Nov / 3 Nov 2026, Terra $1/$5,
+    Luna $0.10/$0.50). NEW: GPT-6.2 Astra and GPT-6.2 Sol added —
+    launched 17 Nov 2026; Astra is 20% below GPT-6 Astra ($10/$50)
+    with a 60% cheaper cached input. All other rates re-verified
+    unchanged. The main table now lists the GPT-6.2 / GPT-6 / GPT-6.1
+    families only; the four GPT-4o-family rates below are the
+    2026-11-14 verified snapshot — the models stay live until
+    14 Jan 2027 (notice 14 Oct 2026), GPT-6 Luna is the recommended
+    replacement. GPT-5.6 Sol is off the main table but the page still
+    notes its promotional pricing runs through 30 Nov 2026, so its
+    rate stays as the 2026-11-17 snapshot. Regional processing
+    (data residency) adds a 10% uplift on models released on or
+    after 5 Mar 2026.
   google: >-
-    Google Gemini API pricing, re-read 2026-11-17
+    Google Gemini API pricing, re-read 2026-11-21
     (ai.google.dev/gemini-api/docs/pricing), all ten rates
     re-verified unchanged. Gemini 2.5 Pro and Gemini 2.5 Flash are
     deprecated: from 1 Dec 2026 their requests route to Gemini 3.8
@@ -163,6 +169,18 @@ models:
     output_per_m: 5.00
     cached_input_per_m: 0.05
     note: "Current mid-tier model."
+  gpt-6.2-astra:
+    provider: openai
+    input_per_m: 8.00
+    output_per_m: 40.00
+    cached_input_per_m: 0.40
+    note: "Launched 17 Nov 2026. 20% below GPT-6 Astra; cached input 60% cheaper."
+  gpt-6.2-sol:
+    provider: openai
+    input_per_m: 2.00
+    output_per_m: 10.00
+    cached_input_per_m: 0.10
+    note: "Launched 17 Nov 2026. Same rates as GPT-6.1 Sol; succeeds it as the general model."
   gpt-5-6-sol:
     provider: openai
     input_per_m: 4.00
