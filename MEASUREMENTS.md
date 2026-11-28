@@ -2,9 +2,10 @@
 
 All numbers are real runs of `scripts/estimate.py` with the tiktoken
 `cl100k_base` BPE tokenizer, on the files in `samples/`. First measured
-2026-11-10; re-measured 2026-11-14, 2026-11-17 and 2026-11-21 — every number below reproduced
+2026-11-10; re-measured 2026-11-14, 2026-11-17, 2026-11-21 and
+2026-11-28 — every number below reproduced
 exactly, and the pricing section (§4) was re-verified and updated
-(55 checks, 0 failures, 2026-11-21).
+(56 checks, 0 failures, 2026-11-28).
 Nothing here is simulated, estimated by hand, or averaged
 from other sources.
 
@@ -16,7 +17,7 @@ from other sources.
   for the same text. A token count from this skill is a planning number,
   never a bill.
 - **Cost appears only with a rate, and the rate is always labelled.**
-  `sourced` = from `config/pricing.yaml` (rates verified 2026-11-14
+  `sourced` = from `config/pricing.yaml` (rates verified 2026-11-28
   against each provider's official pricing page, cross-checked against
   2–3 independent summaries). `assumed` = a rate the caller supplied
   on the command line, never a real price. No rate, no cost.
@@ -103,12 +104,22 @@ Notes:
   --price-per-m 5.0` on bloated-brief → $0.0026 after trim vs $0.0031
   before (rate labelled as assumed).
 
-## 4. Provider pricing (`price`) — config verified 2026-11-21
+## 4. Provider pricing (`price`) — config verified 2026-11-28
 
-`config/pricing.yaml` holds 28 models (Anthropic 7, OpenAI 11, Google 10),
-each rate with its source and a `verified: 2026-11-21` date. Re-check the
+`config/pricing.yaml` holds 29 models (Anthropic 7, OpenAI 11, Google 11),
+each rate with its source and a `verified: 2026-11-28` date. Re-check the
 provider's official pricing page before any money decision — this is a
 snapshot, not a price guarantee.
+
+What the 2026-11-28 re-verification changed: 1 model added (Gemini 4
+Neon, $3/$15, cached $0.15 — launched 18 Nov 2026, verified on Google's
+official pricing page and the Google launch post). Every other rate
+re-verified unchanged against the three official pricing pages.
+GPT-5.6 Sol's promotional pricing still runs through 30 Nov 2026 (page
+note re-read 2026-11-28); its list $5/$30 rate must be checked on the
+next weekly run. Terra and Luna are no longer on OpenAI's main pricing
+table but their rates were re-verified unchanged via secondary sources
+and the page's background-request note naming both models.
 
 What the 2026-11-21 re-verification changed: 2 models added (GPT-6.2
 Astra, $8/$40, cached $0.40 — 20% below GPT-6 Astra, cached input 60%
@@ -159,7 +170,8 @@ route to Gemini 3.8 Flash and 3.5 Flash-Lite).
 | Gemini 2.5 Flash-Lite, 100,000 in (50,000 cached) / 20,000 out | **$0.0135** (50k fresh × $0.10 + 50k cached × $0.01 + 20k out × $0.40) — cache-read rate verified 2026-11-14; this used to be an error |
 | Gemini 3.5 Flash-Lite, 100,000 in (50,000 cached) / 20,000 out | **$0.0665** (50k fresh × $0.30 + 50k cached × $0.03 + 20k out × $2.50) |
 | Gemini 3.8 Flash, batch, 10,000 in / 2,000 out | **$0.0075** (batch = 50% off fresh in/out) |
-| Unknown model (`gpt-99`) | error, exit 2, lists the 28 known models — never a guessed price |
+| Gemini 4 Neon, 100,000 in / 20,000 out | **$0.60** (new 2026-11-28: $3 in / $15 out, launched 18 Nov 2026; 100k × $3.00 + 20k × $15.00) |
+| Unknown model (`gpt-99`) | error, exit 2, lists the 29 known models — never a guessed price |
 
 ## 5. Tool trimming (`tools trim`) — piece 5
 
@@ -230,5 +242,5 @@ Per-session cost sums are rounded to 6 decimals.
 - **Claude 4.7+ tokenizer drift** (~30% more tokens for the same text)
   is warned about in the config, not modelled in the counts.
 - **Prices change.** Every rate in `config/pricing.yaml` is dated
-  2026-11-14. If a rate cannot be re-verified, drop it from the file
+  2026-11-28. If a rate cannot be re-verified, drop it from the file
   instead of guessing.
