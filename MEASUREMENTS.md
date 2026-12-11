@@ -2,10 +2,10 @@
 
 All numbers are real runs of `scripts/estimate.py` with the tiktoken
 `cl100k_base` BPE tokenizer, on the files in `samples/`. First measured
-2026-11-10; re-measured 2026-11-14, 2026-11-17, 2026-11-21 and
-2026-11-28 — every number below reproduced
+2026-11-10; re-measured 2026-11-14, 2026-11-17, 2026-11-21,
+2026-11-28 and 2026-12-05 — every number below reproduced
 exactly, and the pricing section (§4) was re-verified and updated
-(56 checks, 0 failures, 2026-11-28).
+(58 checks, 0 failures, 2026-12-05).
 Nothing here is simulated, estimated by hand, or averaged
 from other sources.
 
@@ -17,7 +17,7 @@ from other sources.
   for the same text. A token count from this skill is a planning number,
   never a bill.
 - **Cost appears only with a rate, and the rate is always labelled.**
-  `sourced` = from `config/pricing.yaml` (rates verified 2026-11-28
+  `sourced` = from `config/pricing.yaml` (rates verified 2026-12-05
   against each provider's official pricing page, cross-checked against
   2–3 independent summaries). `assumed` = a rate the caller supplied
   on the command line, never a real price. No rate, no cost.
@@ -104,12 +104,26 @@ Notes:
   --price-per-m 5.0` on bloated-brief → $0.0026 after trim vs $0.0031
   before (rate labelled as assumed).
 
-## 4. Provider pricing (`price`) — config verified 2026-11-28
+## 4. Provider pricing (`price`) — config verified 2026-12-05
 
-`config/pricing.yaml` holds 29 models (Anthropic 7, OpenAI 11, Google 11),
-each rate with its source and a `verified: 2026-11-28` date. Re-check the
+`config/pricing.yaml` holds 27 models (Anthropic 7, OpenAI 11, Google 9),
+each rate with its source and a `verified: 2026-12-05` date. Re-check the
 provider's official pricing page before any money decision — this is a
 snapshot, not a price guarantee.
+
+What the 2026-12-05 re-verification changed: 3 rates moved and 2 models
+were dropped. Gemini 4 Argon and Gemini 4 Carbon rose from $2/$10 to
+$4/$20 (cached $0.20) on 1 Dec 2026 — the introductory rates expired
+30 Nov 2026, verified on Google's official pricing page; Argon is now
+deprecated and routes to Carbon from 15 Dec 2026. GPT-5.6 Sol is back
+at its list $5/$30 (cached $0.50) after its $4/$20 promotion ended
+30 Nov 2026, verified via three independent summaries checked 1–4 Dec
+2026. Gemini 2.5 Pro and Gemini 2.5 Flash were DROPPED: neither has a
+pricing section on Google's official page any more, and from 1 Dec 2026
+their requests route to Gemini 3.8 Flash / 3.5 Flash-Lite at those
+models' rates — keeping the old rates would misprice. Every other rate
+re-verified unchanged against the three official pricing pages. No new
+model from any provider since 18 Nov 2026 (Gemini 4 Neon was the last).
 
 What the 2026-11-28 re-verification changed: 1 model added (Gemini 4
 Neon, $3/$15, cached $0.15 — launched 18 Nov 2026, verified on Google's
@@ -159,19 +173,20 @@ route to Gemini 3.8 Flash and 3.5 Flash-Lite).
 | Opus 5.5, 250,000 in / 20,000 out | **$1.40** — flat, no tier, same reason as Sonnet |
 | Fable 5.2, 100,000 in / 20,000 out | **$1.60** (new top model, $8 in / $40 out) |
 | Mythos 5.1, 100,000 in / 20,000 out | **$2.00** (new 2026-11-17, $10 in / $50 out — trusted access only) |
-| GPT-5.6 Sol, 100,000 in (50,000 cached) / 20,000 out | **$0.62** (new 2026-11-17: 50k fresh × $4.00 + 50k cached × $0.40 + 20k out × $20.00 — promotional rate through 30 Nov 2026) |
+| GPT-5.6 Sol, 100,000 in (50,000 cached) / 20,000 out | **$0.875** (re-priced 2026-12-05: 50k fresh × $5.00 + 50k cached × $0.50 + 20k out × $30.00 — list rate from 1 Dec 2026, promotion ended 30 Nov 2026) |
 | GPT-6.2 Astra, 100,000 in / 20,000 out | **$1.60** (new 2026-11-21: $8 in / $40 out, launched 17 Nov 2026) |
 | GPT-6.2 Sol, 100,000 in (50,000 cached) / 20,000 out | **$0.305** (new 2026-11-21: 50k fresh × $2.00 + 50k cached × $0.10 + 20k out × $10.00) |
 | GPT-6.1 Sol, 100,000 in (50,000 cached) / 20,000 out | **$0.305** (50k fresh × $2.00 + 50k cached × $0.10 + 20k out × $10.00) |
 | GPT-6 Luna, 100,000 in (50,000 cached) / 5,000 out | **$0.008** (50k fresh × $0.10 + 50k cached × $0.01 + 5k out × $0.50) |
 | GPT-4o, 100,000 in (80,000 cached) / 5,000 out | **$0.20** (20k fresh × $2.50 + 80k cached × $1.25 + 5k out × $10.00) |
-| Gemini 4 Argon, 100,000 in / 20,000 out | **$0.40** ($2.00 in / $10.00 out through 30 Nov 2026) |
+| Gemini 4 Argon, 100,000 in / 20,000 out | **$0.80** ($4.00 in / $20.00 out from 1 Dec 2026; deprecated — routes to Carbon from 15 Dec 2026) |
+| Gemini 4 Carbon, 100,000 in / 20,000 out | **$0.80** ($4.00 in / $20.00 out from 1 Dec 2026) |
 | Gemini 4 Hydrogen, 100,000 in / 20,000 out | **$0.30** ($1.50 in / $7.50 out; launched 12 Nov 2026) |
 | Gemini 2.5 Flash-Lite, 100,000 in (50,000 cached) / 20,000 out | **$0.0135** (50k fresh × $0.10 + 50k cached × $0.01 + 20k out × $0.40) — cache-read rate verified 2026-11-14; this used to be an error |
 | Gemini 3.5 Flash-Lite, 100,000 in (50,000 cached) / 20,000 out | **$0.0665** (50k fresh × $0.30 + 50k cached × $0.03 + 20k out × $2.50) |
 | Gemini 3.8 Flash, batch, 10,000 in / 2,000 out | **$0.0075** (batch = 50% off fresh in/out) |
 | Gemini 4 Neon, 100,000 in / 20,000 out | **$0.60** (new 2026-11-28: $3 in / $15 out, launched 18 Nov 2026; 100k × $3.00 + 20k × $15.00) |
-| Unknown model (`gpt-99`) | error, exit 2, lists the 29 known models — never a guessed price |
+| Unknown model (`gpt-99`, and dropped `gemini-2.5-pro`) | error, exit 2, lists the 27 known models — never a guessed price |
 
 ## 5. Tool trimming (`tools trim`) — piece 5
 
@@ -242,5 +257,5 @@ Per-session cost sums are rounded to 6 decimals.
 - **Claude 4.7+ tokenizer drift** (~30% more tokens for the same text)
   is warned about in the config, not modelled in the counts.
 - **Prices change.** Every rate in `config/pricing.yaml` is dated
-  2026-11-28. If a rate cannot be re-verified, drop it from the file
+  2026-12-05. If a rate cannot be re-verified, drop it from the file
   instead of guessing.
