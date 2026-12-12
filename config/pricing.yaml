@@ -1,7 +1,7 @@
 # Provider pricing snapshot — Token & Context Cost-Guard.
 #
-# Rates are USD per 1,000,000 tokens. Verified: 2026-12-05.
-# Sources: each provider's official pricing page, read 2026-12-05 and
+# Rates are USD per 1,000,000 tokens. Verified: 2026-12-12.
+# Sources: each provider's official pricing page, read 2026-12-12 and
 # cross-checked against 2-3 independent summaries per provider (see
 # `source:` below).
 #
@@ -17,63 +17,66 @@
 # changes. A cost built on cl100k_base counts is an estimate,
 # never a bill.
 
-verified: "2026-12-05"
+verified: "2026-12-12"
 
 source:
   anthropic: >-
-    Anthropic pricing documentation, re-read 2026-12-05
-    (platform.claude.com/docs/en/about-claude/pricing), cross-checked
-    via brandmediaworks.com and solvimon.com (both read 2 Dec 2026)
-    and iotdigitaltwinplm.com (3 Dec 2026). All seven rates
-    re-verified unchanged. Claude Mythos 5.1 ($10/$50, cache $0.25)
-    — same tier as Fable 5.1, but trusted access only (verified
-    organizations, Project Glasswing). Tier rule: only Haiku
-    5.5 is priced by prompt length (above 100,000 prompt tokens the
-    whole request re-prices at the higher rate). Sonnet 5.5 and Opus
-    5.5 carry NO long-prompt surcharge: the official page states the
-    full 1M-token context is billed at standard pricing, so the 200K
-    tier from the 2026-11-10 snapshot was removed — it could not be
-    re-verified. Fast mode (on the page): Fable 5.2 $16/$80,
-    Mythos 5.2 $16/$80, Opus 5.5 $8/$40, Opus 5/4.8 $10/$50.
-    Data residency: US-only inference (inference_geo "us") adds a
-    1.1x multiplier on Claude 4.6 and later. No new Anthropic model
-    since Fable/Mythos 5.2 (9 Nov 2026).
+    Anthropic pricing documentation, re-read 2026-12-12
+    (platform.claude.com/docs/en/about-claude/pricing). All seven
+    rates re-verified unchanged. Claude Mythos 5.1 ($10/$50, cache
+    $0.25) — same tier as Fable 5.1, but trusted access only
+    (verified organizations, Project Glasswing). Tier rule: only
+    Haiku 5.5 is priced by prompt length (above 100,000 prompt
+    tokens the whole request re-prices at the higher rate). Sonnet
+    5.5 and Opus 5.5 carry NO long-prompt surcharge: the official
+    page states the full 1M-token context is billed at standard
+    pricing. Fast mode (on the page): Fable 5.2 $16/$80, Mythos 5.2
+    $16/$80, Opus 5.5 $8/$40, Opus 5/4.8 $10/$50. Data residency:
+    US-only inference (inference_geo "us") adds a 1.1x multiplier on
+    Claude 4.6 and later. No new Anthropic model since Fable/Mythos
+    5.2 (9 Nov 2026): Opus 5.6 claims are unconfirmed and no such
+    model is on the official pricing page, so nothing was added.
   openai: >-
-    OpenAI API pricing page, re-read 2026-12-05
-    (developers.openai.com/api/docs/pricing). The main table lists
-    only GPT-6.2 Astra, GPT-6.2 Sol, GPT-6 Astra and GPT-6.1 Sol;
-    all four rates re-verified unchanged. Terra and Luna rates
-    re-verified unchanged via bearly.ai and benchlm.ai (both checked
-    1-4 Dec 2026) plus the page's background-request note naming both
-    models, and are kept as the 2026-11-14 snapshot. CHANGED:
-    GPT-5.6 Sol's promotional $4/$20 ended 30 Nov 2026 — it is back
-    at its list $5/$30, cached $0.50, from 1 Dec 2026 (bearly.ai,
-    benchlm.ai and llm-cost.io, all checked 1-4 Dec 2026, agree).
-    No new OpenAI model since GPT-6.2 (17 Nov 2026). The four
-    GPT-4o-family rates below are the 2026-11-14 verified snapshot —
-    the models stay live until 14 Jan 2027 (notice 14 Oct 2026),
-    GPT-6 Luna is the recommended replacement. Regional processing
-    (data residency) adds a 10% uplift on models released on or
-    after 5 Mar 2026.
+    OpenAI API pricing page, re-read 2026-12-12
+    (developers.openai.com/api/docs/pricing). The main table now
+    lists GPT-6.3 Astra, GPT-6.2 Sol, GPT-6.1 Terra and GPT-6 Luna.
+    ADDED: GPT-6.3 Astra ($8/$40, cached $0.40) — launched 11 Dec
+    2026, same standard rates as GPT-6.2 Astra, verified on the
+    official pricing page and OpenAI's launch announcement. GPT-6
+    Astra, GPT-6.1 Sol and GPT-6.2 Astra have left the main table
+    but no retirement was announced and their rates re-verified
+    unchanged (GPT-6 Astra via OpenAI's model page; GPT-6.1 Sol via
+    summaries checked 2 Dec 2026; GPT-6.2 Astra via the page's
+    Law/Healthcare variants at $8/$40 plus summaries checked
+    9 Dec 2026), so all three are kept. GPT-5.6 Sol's list $5/$30,
+    cached $0.50, re-verified via OpenAI's model page (4 Dec 2026)
+    and OpenRouter (12 Dec 2026); its Codex picker removal (2 Dec)
+    and auto-switch (23 Dec) are Codex-only — no API retirement was
+    found. Terra and Luna rates re-verified unchanged via the page's
+    background-request note naming both models, and are kept as the
+    2026-11-14 snapshot. The four GPT-4o-family rates below are the
+    2026-11-14 verified snapshot — the models stay live until
+    14 Jan 2027 (notice 14 Oct 2026), GPT-6 Luna is the recommended
+    replacement. Regional processing (data residency) adds a 10%
+    uplift on models released on or after 5 Mar 2026.
   google: >-
-    Google Gemini API pricing, re-read 2026-12-05
-    (ai.google.dev/gemini-api/docs/pricing). CHANGED: Gemini 4
-    Argon and Carbon now cost $4.00/$20.00, cached $0.20 (from
-    1 Dec 2026; the $2/$10 introductory rates expired 30 Nov 2026).
+    Google Gemini API pricing, re-read 2026-12-12
+    (ai.google.dev/gemini-api/docs/pricing). All rates re-verified
+    unchanged: Carbon/Argon ($4/$20, cached $0.20), Neon ($3/$15,
+    cached $0.15), Hydrogen, 3.8 Flash, 3.6 Flash, 3.5 Flash-Lite,
+    3.1 Pro Preview (tier above 200K unchanged) and 2.5 Flash-Lite.
     Argon is deprecated: from 15 Dec 2026 its requests route to
-    Carbon at Carbon rates. DROPPED: Gemini 2.5 Pro and Gemini 2.5
-    Flash — neither has a pricing section on the official page any
-    more (only the 2.5 Flash-Lite / audio / image variants remain);
-    from 1 Dec 2026 their requests route to Gemini 3.8 Flash and
-    Gemini 3.5 Flash-Lite at those models' rates, so the old 2.5
-    rates would misprice. All other rates re-verified unchanged:
-    Neon ($3/$15, cached $0.15), Hydrogen, 3.8 Flash, 3.6 Flash,
-    3.5 Flash-Lite, 3.1 Pro Preview (tier above 200K unchanged) and
-    2.5 Flash-Lite. Gemini 3.8 and 3.6 Flash promotional rates run
-    through 31 Dec 2026, then double on 1 Jan 2027. No new text
-    model since Gemini 4 Neon (18 Nov 2026); Gemini 4 Live audio
-    models (2 Dec 2026) are per-minute audio pricing and are out
-    of scope for this token config.
+    Carbon at Carbon rates (same rates, so the entry still prices
+    correctly). Gemini 3.8 and 3.6 Flash promotional rates run
+    through 31 Dec 2026, then double on 1 Jan 2027. NEW NOTICE on
+    the page: from 12 Jan 2027 cache writes on Gemini 4 models cost
+    1.25x the base input rate, with a 0.05x read discount — the
+    cache-read rates here already reflect 0.05x, and this config
+    does not charge cache writes (see MEASUREMENTS.md §9). No new
+    text model: Gemini 5 / "Krypton" claims are unconfirmed and no
+    such model is on the official pricing page, so nothing was
+    added. Gemini 4 Live audio models (2 Dec 2026) are per-minute
+    audio pricing and are out of scope for this token config.
 
 # Batch API costs 50% of the on-demand input/output rate on all three
 # providers. Cache reads cost about 10% of the input rate (10x cheaper).
@@ -178,6 +181,12 @@ models:
     output_per_m: 5.00
     cached_input_per_m: 0.05
     note: "Current mid-tier model."
+  gpt-6.3-astra:
+    provider: openai
+    input_per_m: 8.00
+    output_per_m: 40.00
+    cached_input_per_m: 0.40
+    note: "Launched 11 Dec 2026. New flagship; same standard rates as GPT-6.2 Astra."
   gpt-6.2-astra:
     provider: openai
     input_per_m: 8.00
@@ -201,7 +210,7 @@ models:
     input_per_m: 0.10
     output_per_m: 0.40
     cache_read_per_m: 0.01
-    note: "Cache-read rate $0.01 verified 2026-11-14; re-verified unchanged 2026-12-05."
+    note: "Cache-read rate $0.01 verified 2026-11-14; re-verified unchanged 2026-12-12."
   gemini-3.8-flash:
     provider: google
     input_per_m: 0.75
