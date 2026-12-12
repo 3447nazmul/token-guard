@@ -88,7 +88,7 @@ The tool is local only. No API key, no network call, nothing billed by the tool 
 .../estimate.py price --model gemini-3.8-flash --input 10000 --output 2000 --batch
 ```
 
-- Rates live in `config/pricing.yaml` — 27 models (Anthropic 7, OpenAI 11, Google 9), each with its source and a `verified: 2026-12-05` date. Re-check the provider's official pricing page before any money decision: this is a snapshot, not a price guarantee.
+- Rates live in `config/pricing.yaml` — 28 models (Anthropic 7, OpenAI 12, Google 9), each with its source and a `verified: 2026-12-12` date. Re-check the provider's official pricing page before any money decision: this is a snapshot, not a price guarantee.
 - Prompt-length tiers apply automatically: above the tier threshold the whole request re-prices at the higher rate (Haiku above 100,000 prompt tokens; Gemini 3.1 Pro Preview above 200,000). Sonnet 5.5 and Opus 5.5 have no long-prompt surcharge — the full 1M context is billed at standard pricing.
 - Batch API halves fresh input/output rates. Cache reads charge the cache-read rate (about 10% of input).
 - Price modifiers the config does NOT apply: Anthropic Fast mode (Fable 5.2 $16/$80, Mythos 5.2 $16/$80, Opus 5.5 $8/$40) and US-only inference (1.1x); OpenAI regional processing (10% uplift on models released on or after 5 Mar 2026). Add them by hand when they apply.
@@ -157,4 +157,4 @@ The tool is local only. No API key, no network call, nothing billed by the tool 
 - Restatements split across hard-wrapped lines are not caught.
 - Cache write costs are not charged (steady-state only).
 - Batch + cache together is an approximation (cached rate left as listed).
-- Rates are a 2026-12-05 snapshot. If a rate cannot be re-verified, drop it from `config/pricing.yaml` instead of guessing.
+- Rates are a 2026-12-12 snapshot. If a rate cannot be re-verified, drop it from `config/pricing.yaml` instead of guessing.
