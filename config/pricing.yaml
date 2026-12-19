@@ -1,7 +1,7 @@
 # Provider pricing snapshot — Token & Context Cost-Guard.
 #
-# Rates are USD per 1,000,000 tokens. Verified: 2026-12-12.
-# Sources: each provider's official pricing page, read 2026-12-12 and
+# Rates are USD per 1,000,000 tokens. Verified: 2026-12-19.
+# Sources: each provider's official pricing page, read 2026-12-12, re-checked 2026-12-18/19 and
 # cross-checked against 2-3 independent summaries per provider (see
 # `source:` below).
 #
@@ -17,11 +17,11 @@
 # changes. A cost built on cl100k_base counts is an estimate,
 # never a bill.
 
-verified: "2026-12-12"
+verified: "2026-12-19"
 
 source:
   anthropic: >-
-    Anthropic pricing documentation, re-read 2026-12-12
+    Anthropic pricing documentation, re-read 2026-12-12, rates re-checked unchanged 2026-12-18
     (platform.claude.com/docs/en/about-claude/pricing). All seven
     rates re-verified unchanged. Claude Mythos 5.1 ($10/$50, cache
     $0.25) — same tier as Fable 5.1, but trusted access only
@@ -37,7 +37,7 @@ source:
     5.2 (9 Nov 2026): Opus 5.6 claims are unconfirmed and no such
     model is on the official pricing page, so nothing was added.
   openai: >-
-    OpenAI API pricing page, re-read 2026-12-12
+    OpenAI API pricing page, re-read 2026-12-12, rates re-checked unchanged 2026-12-18
     (developers.openai.com/api/docs/pricing). The main table now
     lists GPT-6.3 Astra, GPT-6.2 Sol, GPT-6.1 Terra and GPT-6 Luna.
     ADDED: GPT-6.3 Astra ($8/$40, cached $0.40) — launched 11 Dec
@@ -60,7 +60,7 @@ source:
     replacement. Regional processing (data residency) adds a 10%
     uplift on models released on or after 5 Mar 2026.
   google: >-
-    Google Gemini API pricing, re-read 2026-12-12
+    Google Gemini API pricing, re-read 2026-12-12, rates re-checked unchanged 2026-12-18
     (ai.google.dev/gemini-api/docs/pricing). All rates re-verified
     unchanged: Carbon/Argon ($4/$20, cached $0.20), Neon ($3/$15,
     cached $0.15), Hydrogen, 3.8 Flash, 3.6 Flash, 3.5 Flash-Lite,
@@ -75,7 +75,12 @@ source:
     does not charge cache writes (see MEASUREMENTS.md §9). No new
     text model: Gemini 5 / "Krypton" claims are unconfirmed and no
     such model is on the official pricing page, so nothing was
-    added. Gemini 4 Live audio models (2 Dec 2026) are per-minute
+    added. Gemini Decision 2 (15 Dec 2026, $0.10/1M input, $0
+    output, per Google's announcement) is a decision model, not a
+    text-generation model — shared input is billed once per request
+    and output tokens are always zero — so it is out of scope for
+    this config, like the per-minute audio models. Argon routing
+    to Carbon took effect 15 Dec 2026 as announced. Gemini 4 Live audio models (2 Dec 2026) are per-minute
     audio pricing and are out of scope for this token config.
 
 # Batch API costs 50% of the on-demand input/output rate on all three
