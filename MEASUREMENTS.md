@@ -3,9 +3,10 @@
 All numbers are real runs of `scripts/estimate.py` with the tiktoken
 `cl100k_base` BPE tokenizer, on the files in `samples/`. First measured
 2026-11-10; re-measured 2026-11-14, 2026-11-17, 2026-11-21,
-2026-11-28, 2026-12-05 and 2026-12-12 — every number below reproduced
-exactly, and the pricing section (§4) was re-verified and updated
-2026-12-12 (1 model added, 0 rates moved, 0 models dropped).
+2026-11-28, 2026-12-05, 2026-12-12 and 2026-12-26 — every number
+below reproduced exactly, and the pricing section (§4) was
+re-verified and updated 2026-12-26 (3 models added, 0 rates moved,
+0 models dropped).
 Nothing here is simulated, estimated by hand, or averaged
 from other sources.
 
@@ -17,7 +18,7 @@ from other sources.
   for the same text. A token count from this skill is a planning number,
   never a bill.
 - **Cost appears only with a rate, and the rate is always labelled.**
-  `sourced` = from `config/pricing.yaml` (rates verified 2026-12-12
+  `sourced` = from `config/pricing.yaml` (rates verified 2026-12-26
   against each provider's official pricing page, cross-checked against
   2–3 independent summaries). `assumed` = a rate the caller supplied
   on the command line, never a real price. No rate, no cost.
@@ -104,12 +105,29 @@ Notes:
   --price-per-m 5.0` on bloated-brief → $0.0026 after trim vs $0.0031
   before (rate labelled as assumed).
 
-## 4. Provider pricing (`price`) — config verified 2026-12-12
+## 4. Provider pricing (`price`) — config verified 2026-12-26
 
-`config/pricing.yaml` holds 28 models (Anthropic 7, OpenAI 12, Google 9),
-each rate with its source and a `verified: 2026-12-12` date. Re-check the
+`config/pricing.yaml` holds 31 models (Anthropic 9, OpenAI 12, Google 10),
+each rate with its source and a `verified: 2026-12-26` date. Re-check the
 provider's official pricing page before any money decision — this is a
 snapshot, not a price guarantee.
+
+What the 2026-12-26 re-verification changed: 3 models added —
+Claude Opus 5.6 ($4/$20, cache read $0.20) and Claude Sonnet 5.6
+($2/$10, cache read $0.10), launched 21 Dec 2026 at the 5.5 prices
+per Anthropic's official announcement and pricing page (summaries
+checked 22–25 Dec 2026); Gemini Helium ($1.50/$7.50, cached
+$0.075), released 18 Dec 2026 as Gemini 4 Hydrogen's successor at
+the same rates per Google's announcement and pricing page
+(summaries checked 20–24 Dec 2026). No rate moved and no model was
+dropped: OpenAI's main table is unchanged (GPT-6.3 Astra, GPT-6.2
+Sol, GPT-6.1 Terra, GPT-6 Luna; official page crawl 25 Dec 2026),
+and every earlier Anthropic and Google rate re-verified unchanged.
+Spot checks (100k input / 20k output): Opus 5.6 $0.80, Sonnet 5.6
+$0.40, Helium $0.30 — all reproduced by real runs 2026-12-26.
+Watch dates unchanged: Gemini 3.8/3.6 Flash promo ends 31 Dec 2026
+(rates double 1 Jan 2027); Gemini 4 cache writes 1.25x from
+12 Jan 2027; GPT-4o family leaves the API 14 Jan 2027.
 
 What the 2026-12-12 re-verification changed: 1 model added (GPT-6.3
 Astra, $8/$40, cached $0.40 — launched 11 Dec 2026, verified on
@@ -204,7 +222,7 @@ route to Gemini 3.8 Flash and 3.5 Flash-Lite).
 | Gemini 3.5 Flash-Lite, 100,000 in (50,000 cached) / 20,000 out | **$0.0665** (50k fresh × $0.30 + 50k cached × $0.03 + 20k out × $2.50) |
 | Gemini 3.8 Flash, batch, 10,000 in / 2,000 out | **$0.0075** (batch = 50% off fresh in/out) |
 | Gemini 4 Neon, 100,000 in / 20,000 out | **$0.60** (new 2026-11-28: $3 in / $15 out, launched 18 Nov 2026; 100k × $3.00 + 20k × $15.00) |
-| Unknown model (`gpt-99`, and dropped `gemini-2.5-pro`) | error, exit 2, lists the 28 known models — never a guessed price |
+| Unknown model (`gpt-99`, and dropped `gemini-2.5-pro`) | error, exit 2, lists the 31 known models — never a guessed price |
 
 ## 5. Tool trimming (`tools trim`) — piece 5
 
