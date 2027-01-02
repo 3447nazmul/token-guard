@@ -3,9 +3,9 @@
 All numbers are real runs of `scripts/estimate.py` with the tiktoken
 `cl100k_base` BPE tokenizer, on the files in `samples/`. First measured
 2026-11-10; re-measured 2026-11-14, 2026-11-17, 2026-11-21,
-2026-11-28, 2026-12-05, 2026-12-12 and 2026-12-26 — every number
+2026-11-28, 2026-12-05, 2026-12-12, 2026-12-26 and 2027-01-02 — every number
 below reproduced exactly, and the pricing section (§4) was
-re-verified and updated 2026-12-26 (3 models added, 0 rates moved,
+re-verified and updated 2027-01-02 (0 models added, 2 rates moved,
 0 models dropped).
 Nothing here is simulated, estimated by hand, or averaged
 from other sources.
@@ -18,7 +18,7 @@ from other sources.
   for the same text. A token count from this skill is a planning number,
   never a bill.
 - **Cost appears only with a rate, and the rate is always labelled.**
-  `sourced` = from `config/pricing.yaml` (rates verified 2026-12-26
+  `sourced` = from `config/pricing.yaml` (rates verified 2027-01-02
   against each provider's official pricing page, cross-checked against
   2–3 independent summaries). `assumed` = a rate the caller supplied
   on the command line, never a real price. No rate, no cost.
@@ -105,12 +105,23 @@ Notes:
   --price-per-m 5.0` on bloated-brief → $0.0026 after trim vs $0.0031
   before (rate labelled as assumed).
 
-## 4. Provider pricing (`price`) — config verified 2026-12-26
+## 4. Provider pricing (`price`) — config verified 2027-01-02
 
 `config/pricing.yaml` holds 31 models (Anthropic 9, OpenAI 12, Google 10),
-each rate with its source and a `verified: 2026-12-26` date. Re-check the
+each rate with its source and a `verified: 2027-01-02` date. Re-check the
 provider's official pricing page before any money decision — this is a
 snapshot, not a price guarantee.
+
+What the 2027-01-02 re-verification changed: Gemini 3.8 Flash and
+3.6 Flash promotional rates ended 31 Dec 2026, so both moved to
+their list rates on 1 Jan 2027 — $1.50 in / $7.50 out, cache read
+$0.15 (official Gemini API pricing page, summaries checked
+1-2 Jan 2027). Spot check (100k input / 20k output): each Flash
+model $0.30; batch 10k in / 2k out on 3.8 Flash $0.015 — reproduced
+by real runs 2027-01-02. No model added or dropped; Anthropic and
+OpenAI rates re-verified unchanged (summaries checked 1 Jan 2027).
+Watch dates: Gemini 4 cache writes 1.25x from 12 Jan 2027; GPT-4o
+family leaves the API 14 Jan 2027.
 
 What the 2026-12-26 re-verification changed: 3 models added —
 Claude Opus 5.6 ($4/$20, cache read $0.20) and Claude Sonnet 5.6
@@ -220,7 +231,7 @@ route to Gemini 3.8 Flash and 3.5 Flash-Lite).
 | Gemini 4 Hydrogen, 100,000 in / 20,000 out | **$0.30** ($1.50 in / $7.50 out; launched 12 Nov 2026) |
 | Gemini 2.5 Flash-Lite, 100,000 in (50,000 cached) / 20,000 out | **$0.0135** (50k fresh × $0.10 + 50k cached × $0.01 + 20k out × $0.40) — cache-read rate verified 2026-11-14; this used to be an error |
 | Gemini 3.5 Flash-Lite, 100,000 in (50,000 cached) / 20,000 out | **$0.0665** (50k fresh × $0.30 + 50k cached × $0.03 + 20k out × $2.50) |
-| Gemini 3.8 Flash, batch, 10,000 in / 2,000 out | **$0.0075** (batch = 50% off fresh in/out) |
+| Gemini 3.8 Flash, batch, 10,000 in / 2,000 out | **$0.015** (batch = 50% off fresh in/out; list rates from 1 Jan 2027) |
 | Gemini 4 Neon, 100,000 in / 20,000 out | **$0.60** (new 2026-11-28: $3 in / $15 out, launched 18 Nov 2026; 100k × $3.00 + 20k × $15.00) |
 | Unknown model (`gpt-99`, and dropped `gemini-2.5-pro`) | error, exit 2, lists the 31 known models — never a guessed price |
 
